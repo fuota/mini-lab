@@ -1,0 +1,19 @@
+{
+  "name": "ac_source",
+  "description": "An AC voltage source drawn as a circle with a sine wave symbol inside.",
+  "args": [
+    {
+      "name": "center",
+      "type": "vec",
+      "description": "Center point of the source"
+    },
+    {
+      "name": "radius",
+      "type": "number",
+      "description": "Radius of the source circle",
+      "default": 12
+    }
+  ],
+  "anchorsSrc": "(args) => ({ center: { x: args.center.x, y: args.center.y }, top: { x: args.center.x, y: args.center.y + args.radius }, bottom: { x: args.center.x, y: args.center.y - args.radius } })",
+  "expandSrc": "(args) => { const center = args.center; const radius = args.radius; const cmds = []; cmds.push({ kind: 'circle', center: { x: center.x, y: center.y }, r: radius, id: 'ac_source_circle' }); const n = 20; const points = []; const startX = center.x - radius / 2; const endX = center.x + radius / 2; for (let i = 0; i <= n; i++) { const t = i / n; const x = startX + t * (endX - startX); const y = center.y + (radius / 4) * Math.sin(2 * Math.PI * t); points.push({ x: x, y: y }); } cmds.push({ kind: 'polyline', points: points, closed: false, id: 'ac_source_wave' }); return cmds; }"
+}

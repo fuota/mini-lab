@@ -1,0 +1,572 @@
+{
+  "key": "block_on_rough_incline_sliding|g,m,mu,theta,v0|dynamic",
+  "module": {
+    "kind": "block_on_rough_incline_sliding",
+    "params": [
+      {
+        "name": "m",
+        "label": "block mass",
+        "min": 0.5,
+        "max": 50,
+        "default": 5,
+        "step": 0.1,
+        "unit": "kg"
+      },
+      {
+        "name": "theta",
+        "label": "incline angle",
+        "min": 0.0872664626,
+        "max": 1.308996939,
+        "default": 0.5235987756,
+        "step": 0.0174532925,
+        "unit": "rad"
+      },
+      {
+        "name": "mu",
+        "label": "coefficient of kinetic friction",
+        "min": 0,
+        "max": 1,
+        "default": 0.3,
+        "step": 0.01,
+        "unit": ""
+      },
+      {
+        "name": "v0",
+        "label": "initial down-ramp speed",
+        "min": 0,
+        "max": 20,
+        "default": 2,
+        "step": 0.1,
+        "unit": "m/s"
+      },
+      {
+        "name": "g",
+        "label": "gravitational field strength",
+        "min": 1,
+        "max": 20,
+        "default": 9.81,
+        "step": 0.01,
+        "unit": "m/s^2"
+      }
+    ],
+    "solveSrc": "(p) => { const theta_value = p.theta; const weight = p.m * p.g; const normal_force = weight * Math.cos(theta_value); const weight_parallel_down = weight * Math.sin(theta_value); const weight_perpendicular_into = normal_force; const friction_force = p.mu * normal_force; const net_force_along_incline = weight_parallel_down - friction_force; const net_force_magnitude = Math.abs(net_force_along_incline); const acceleration_along_incline = net_force_along_incline / p.m; const speed_trend = acceleration_along_incline > 1e-12 ? 'increases' : (acceleration_along_incline < -1e-12 ? 'decreases' : 'remains constant'); const will_stop = p.v0 > 0 && acceleration_along_incline < 0; const stopping_time = will_stop ? (-p.v0 / acceleration_along_incline) : 0; const speed_time_relation = 'v(t) = ' + p.v0.toFixed(2) + ' + (' + acceleration_along_incline.toFixed(2) + ') t during sliding'; const distance_time_relation = 's(t) = ' + p.v0.toFixed(2) + ' t + 0.5(' + acceleration_along_incline.toFixed(2) + ') t^2 during sliding'; return { theta_value, weight, normal_force, weight_parallel_down, weight_perpendicular_into, friction_force, net_force_along_incline, net_force_magnitude, acceleration_along_incline, speed_trend, will_stop, stopping_time, speed_time_relation, distance_time_relation }; }",
+    "renderSrc": "(p, derived, view, state) => { const f = (x) => Number(x).toFixed(2); const th = derived.theta_value; const deg = th * 180 / Math.PI; const c = Math.cos(th); const s = Math.sin(th); const up = { x: c, y: s }; const down = { x: -c, y: -s }; const nOut = { x: -s, y: c }; const nIn = { x: s, y: -c }; const forceMax = Math.max(derived.weight, derived.normal_force, derived.friction_force, derived.weight_parallel_down, derived.weight_perpendicular_into, derived.net_force_magnitude); const kF = forceMax > 0 ? 24 / forceMax : 0; const label = { weight_arrow: 'W = ' + f(derived.weight) + ' N', normal_arrow: 'N = ' + f(derived.normal_force) + ' N', friction_arrow: 'f_k = ' + f(derived.friction_force) + ' N', weight_parallel_arrow: 'W_parallel = ' + f(derived.weight_parallel_down) + ' N', weight_perpendicular_arrow: 'W_perp = ' + f(derived.weight_perpendicular_into) + ' N', net_force_arrow: 'F_net = ' + f(derived.net_force_magnitude) + ' N' }; const makeArrow = (id, tail, dir, mag) => ({ kind: 'arrow', id, from: { x: tail.x, y: tail.y }, to: { x: tail.x + dir.x * mag * kF, y: tail.y + dir.y * mag * kF }, label: label[id] }); const forceArrows = (tail) => { const netDir = derived.net_force_along_incline >= 0 ? down : up; return [ makeArrow('weight_arrow', tail, { x: 0, y: -1 }, derived.weight), makeArrow('normal_arrow', tail, nOut, derived.normal_force), makeArrow('friction_arrow', tail, up, derived.friction_force), makeArrow('weight_parallel_arrow', tail, down, derived.weight_parallel_down), makeArrow('weight_perpendicular_arrow', tail, nIn, derived.weight_perpendicular_into), makeArrow('net_force_arrow', tail, netDir, derived.net_force_magnitude) ]; }; if (view === 'fbd') { const o = { x: 50, y: 50 }; return [ { kind: 'line', from: { x: 24, y: 50 }, to: { x: 76, y: 50 }, dashed: true }, { kind: 'line', from: { x: 50, y: 24 }, to: { x: 50, y: 76 }, dashed: true }, { kind: 'text', at: { x: 77, y: 50 }, content: 'x' }, { kind: 'text', at: { x: 52, y: 76 }, content: 'y' }, { kind: 'circle', center: o, r: 2.2, id: 'block' } ].concat(forceArrows(o)); } if (view === 'components') { const o = { x: 50, y: 50 }; return [ { kind: 'line', from: { x: o.x - up.x * 28, y: o.y - up.y * 28 }, to: { x: o.x + up.x * 28, y: o.y + up.y * 28 }, dashed: true }, { kind: 'line', from: { x: o.x - nOut.x * 28, y: o.y - nOut.y * 28 }, to: { x: o.x + nOut.x * 28, y: o.y + nOut.y * 28 }, dashed: true }, { kind: 'text', at: { x: o.x + up.x * 31, y: o.y + up.y * 31 }, content: '∥' }, { kind: 'text', at: { x: o.x + nOut.x * 31, y: o.y + nOut.y * 31 }, content: '⊥' }, { kind: 'circle', center: o, r: 2.2, id: 'block' }, { kind: 'text', at: { x: 58, y: 18 }, content: 'a_parallel = ' + f(derived.acceleration_along_incline) + ' m/s²' } ].concat(forceArrows(o)); } const lowerC = { x: 36, y: 34 }; const travelLen = 30; const upperC = { x: lowerC.x + up.x * travelLen, y: lowerC.y + up.y * travelLen }; let durationForMap = 5; if (derived.will_stop) durationForMap = derived.stopping_time; const finalDist = Math.max(1e-9, p.v0 * durationForMap + 0.5 * derived.acceleration_along_incline * durationForMap * durationForMap); const currentDist = state && typeof state.distance_down_ramp === 'number' ? state.distance_down_ramp : 0; const frac = finalDist !== 0 ? currentDist / finalDist : 0; const body = { x: upperC.x - up.x * travelLen * frac, y: upperC.y - up.y * travelLen * frac }; const surfLower = { x: lowerC.x - nOut.x * 4, y: lowerC.y - nOut.y * 4 }; const surfUpper = { x: surfLower.x + up.x * 55, y: surfLower.y + up.y * 55 }; const cmds = [ { kind: 'polygon', id: 'incline_plane', points: [ surfLower, surfUpper, { x: surfUpper.x, y: 25 }, { x: surfLower.x, y: 25 } ], fill: '#ddd' }, { kind: 'polyline', id: 'motion_path', points: [ upperC, lowerC ], dashed: true }, { kind: 'angleArc', at: surfLower, startDeg: 0, endDeg: deg, label: 'θ = ' + f(derived.theta_value) + ' rad' }, { kind: 'rect', id: 'block', center: body, w: 8, h: 5, rotation: deg }, { kind: 'text', at: { x: body.x + 7, y: body.y + 6 }, content: 'a_parallel = ' + f(derived.acceleration_along_incline) + ' m/s²' } ]; for (let i = 0; i < 5; i++) { const q = { x: surfLower.x + up.x * (10 + i * 8), y: surfLower.y + up.y * (10 + i * 8) }; cmds.push({ kind: 'line', from: { x: q.x + nOut.x * 1.6, y: q.y + nOut.y * 1.6 }, to: { x: q.x - nOut.x * 1.6, y: q.y - nOut.y * 1.6 } }); } return cmds.concat(forceArrows(body)); }",
+    "formulasSrc": "(p, derived) => { const f = (x) => Number(x).toFixed(2); return [ { stepId: 'set-up-scene', latex: `\\\\theta = ${f(derived.theta_value)}\\\\ \\\\text{rad}`, forces: [] }, { stepId: 'identify-forces', latex: `\\\\sum F_{\\\\perp}=0`, forces: [] }, { stepId: 'find-contact-forces', latex: `W=mg=${f(derived.weight)}\\\\ \\\\text{N},\\\\quad N=mg\\\\cos\\\\theta=${f(derived.normal_force)}\\\\ \\\\text{N},\\\\quad f_k=\\\\mu N=${f(derived.friction_force)}\\\\ \\\\text{N}`, forces: ['weight_arrow','normal_arrow','friction_arrow'] }, { stepId: 'resolve-weight', latex: `W_{\\\\parallel}=W\\\\sin\\\\theta=${f(derived.weight_parallel_down)}\\\\ \\\\text{N},\\\\quad W_{\\\\perp}=W\\\\cos\\\\theta=${f(derived.weight_perpendicular_into)}\\\\ \\\\text{N}`, forces: ['weight_parallel_arrow','weight_perpendicular_arrow'] }, { stepId: 'sum-along-incline', latex: `F_{\\\\text{net},\\\\parallel}=W_{\\\\parallel}-f_k=${f(derived.net_force_along_incline)}\\\\ \\\\text{N},\\\\quad |F_{\\\\text{net},\\\\parallel}|=${f(derived.net_force_magnitude)}\\\\ \\\\text{N}`, forces: ['net_force_arrow'] }, { stepId: 'find-acceleration', latex: `a_{\\\\parallel}=\\\\frac{F_{\\\\text{net},\\\\parallel}}{m}=${f(derived.acceleration_along_incline)}\\\\ \\\\text{m/s}^2`, forces: [] }, { stepId: 'predict-motion', latex: `v(t)=v_0+(${f(derived.acceleration_along_incline)})t,\\\\quad s(t)=v_0t+\\\\frac{1}{2}(${f(derived.acceleration_along_incline)})t^2`, forces: [] } ]; }",
+    "simulateSrc": "(p, derived, opts) => { const acc = derived.acceleration_along_incline; if (p.v0 === 0 && acc <= 0) { return { moves: false, reason: 'The block has no initial down-ramp motion and does not travel down the ramp.', duration: 0, dt: 1, signals: { distance_down_ramp: [0], speed_down_ramp: [0], acceleration_down_ramp: [acc] } }; } let duration = 5; let note = 'Showing the first 5 seconds; the constant-acceleration motion is capped.'; let events = []; if (derived.will_stop) { duration = derived.stopping_time; note = 'Showing the sliding phase until the block momentarily stops.'; events = [{ t: duration, name: 'stops' }]; } const requested = opts && typeof opts.dt === 'number' && opts.dt > 0 ? opts.dt : 0.02; let n = Math.max(1, Math.ceil(duration / requested)); if (n > 19999) n = 19999; const dt = duration / n; const distance_down_ramp = []; const speed_down_ramp = []; const acceleration_down_ramp = []; for (let i = 0; i <= n; i++) { const t = i * dt; let v = p.v0 + acc * t; const x = p.v0 * t + 0.5 * acc * t * t; if (derived.will_stop && i === n) v = 0; if (derived.will_stop && v < 0) v = 0; distance_down_ramp.push(x); speed_down_ramp.push(Math.abs(v)); acceleration_down_ramp.push(acc); } const out = { moves: true, duration, dt, signals: { distance_down_ramp, speed_down_ramp, acceleration_down_ramp } }; if (events.length) out.events = events; if (note) out.note = note; return out; }",
+    "steps": [
+      {
+        "id": "set-up-scene",
+        "goal": "Draw the rough incline, the block, the incline angle, and the down-ramp motion path.",
+        "view": "scene",
+        "depends_on": [
+          "theta",
+          "mu",
+          "v0"
+        ]
+      },
+      {
+        "id": "identify-forces",
+        "goal": "Identify the forces on the sliding block: weight, normal force, and kinetic friction.",
+        "view": "fbd",
+        "depends_on": [
+          "m",
+          "theta",
+          "mu",
+          "v0",
+          "g",
+          "set-up-scene"
+        ]
+      },
+      {
+        "id": "find-contact-forces",
+        "goal": "Calculate the weight, the normal force, and the kinetic friction force.",
+        "view": "fbd",
+        "depends_on": [
+          "m",
+          "theta",
+          "mu",
+          "g",
+          "identify-forces"
+        ]
+      },
+      {
+        "id": "resolve-weight",
+        "goal": "Resolve the weight into components parallel and perpendicular to the incline.",
+        "view": "components",
+        "depends_on": [
+          "m",
+          "theta",
+          "g",
+          "find-contact-forces"
+        ]
+      },
+      {
+        "id": "sum-along-incline",
+        "goal": "Sum forces along the incline to find the signed net force parallel to the ramp.",
+        "view": "components",
+        "depends_on": [
+          "theta",
+          "mu",
+          "resolve-weight"
+        ]
+      },
+      {
+        "id": "find-acceleration",
+        "goal": "Use Newton's second law to find the block's signed acceleration along the incline.",
+        "view": "components",
+        "depends_on": [
+          "m",
+          "sum-along-incline"
+        ]
+      },
+      {
+        "id": "predict-motion",
+        "goal": "Use the constant acceleration to describe how speed and distance traveled down the ramp change with time.",
+        "view": "scene",
+        "depends_on": [
+          "v0",
+          "find-acceleration"
+        ]
+      }
+    ],
+    "quantities": [
+      {
+        "id": "theta_angle",
+        "label": "θ",
+        "derivedKey": "theta_value",
+        "kind": "scalar",
+        "unit": "rad"
+      },
+      {
+        "id": "weight_arrow",
+        "label": "W",
+        "derivedKey": "weight",
+        "kind": "vector",
+        "unit": "N"
+      },
+      {
+        "id": "normal_arrow",
+        "label": "N",
+        "derivedKey": "normal_force",
+        "kind": "vector",
+        "unit": "N"
+      },
+      {
+        "id": "friction_arrow",
+        "label": "f_k",
+        "derivedKey": "friction_force",
+        "kind": "vector",
+        "unit": "N"
+      },
+      {
+        "id": "weight_parallel_arrow",
+        "label": "W_parallel",
+        "derivedKey": "weight_parallel_down",
+        "kind": "vector",
+        "unit": "N"
+      },
+      {
+        "id": "weight_perpendicular_arrow",
+        "label": "W_perp",
+        "derivedKey": "weight_perpendicular_into",
+        "kind": "vector",
+        "unit": "N"
+      },
+      {
+        "id": "net_force_arrow",
+        "label": "F_net,parallel",
+        "derivedKey": "net_force_magnitude",
+        "kind": "vector",
+        "unit": "N"
+      },
+      {
+        "id": "acceleration_label",
+        "label": "a_parallel",
+        "derivedKey": "acceleration_along_incline",
+        "kind": "scalar",
+        "unit": "m/s^2"
+      }
+    ],
+    "primitives": [],
+    "freeBody": "point",
+    "checks": {
+      "testCases": [
+        {
+          "name": "problem_weight",
+          "params": {},
+          "expect": {
+            "weight": "p.m * p.g"
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "problem_normal_force",
+          "params": {},
+          "expect": {
+            "normal_force": "p.m * p.g * Math.cos(p.theta)",
+            "weight_perpendicular_into": "p.m * p.g * Math.cos(p.theta)"
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "problem_friction_force",
+          "params": {},
+          "expect": {
+            "friction_force": "p.mu * p.m * p.g * Math.cos(p.theta)"
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "problem_weight_component_down_ramp",
+          "params": {},
+          "expect": {
+            "weight_parallel_down": "p.m * p.g * Math.sin(p.theta)"
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "problem_net_force_along_incline",
+          "params": {},
+          "expect": {
+            "net_force_along_incline": "p.m * p.g * (Math.sin(p.theta) - p.mu * Math.cos(p.theta))",
+            "net_force_magnitude": "Math.abs(p.m * p.g * (Math.sin(p.theta) - p.mu * Math.cos(p.theta)))"
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "problem_acceleration",
+          "params": {},
+          "expect": {
+            "acceleration_along_incline": "p.g * (Math.sin(p.theta) - p.mu * Math.cos(p.theta))"
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "problem_does_not_stop",
+          "params": {},
+          "expect": {
+            "will_stop": 0,
+            "stopping_time": 0
+          },
+          "tol": 1e-9
+        }
+      ],
+      "limitingCases": [
+        {
+          "name": "frictionless_incline",
+          "params": {
+            "mu": 0
+          },
+          "expect": {
+            "friction_force": 0,
+            "net_force_along_incline": "p.m * p.g * Math.sin(p.theta)",
+            "net_force_magnitude": "Math.abs(p.m * p.g * Math.sin(p.theta))",
+            "acceleration_along_incline": "p.g * Math.sin(p.theta)",
+            "will_stop": 0,
+            "stopping_time": 0
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "zero_net_force_when_mu_equals_tan_theta",
+          "params": {
+            "mu": "Math.tan(p.theta)"
+          },
+          "expect": {
+            "friction_force": "p.m * p.g * Math.sin(p.theta)",
+            "net_force_along_incline": 0,
+            "net_force_magnitude": 0,
+            "acceleration_along_incline": 0,
+            "will_stop": 0,
+            "stopping_time": 0
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "strong_friction_decelerates_and_stops",
+          "params": {
+            "mu": 1
+          },
+          "expect": {
+            "net_force_along_incline": "p.m * p.g * (Math.sin(p.theta) - p.mu * Math.cos(p.theta))",
+            "net_force_magnitude": "Math.abs(p.m * p.g * (Math.sin(p.theta) - p.mu * Math.cos(p.theta)))",
+            "acceleration_along_incline": "p.g * (Math.sin(p.theta) - p.mu * Math.cos(p.theta))",
+            "will_stop": 1,
+            "stopping_time": "p.v0 / (p.g * (p.mu * Math.cos(p.theta) - Math.sin(p.theta)))"
+          },
+          "tol": 0.000001
+        }
+      ],
+      "initialConditions": [
+        {
+          "name": "initial_motion_state",
+          "params": {},
+          "signals": {
+            "distance_down_ramp": 0,
+            "speed_down_ramp": "p.v0",
+            "acceleration_down_ramp": "p.g * (Math.sin(p.theta) - p.mu * Math.cos(p.theta))"
+          },
+          "tol": 1e-9
+        }
+      ],
+      "derivatives": [
+        {
+          "name": "distance_derivative_is_down_ramp_speed",
+          "of": "distance_down_ramp",
+          "signal": "speed_down_ramp",
+          "factor": 1,
+          "tol": 0.001
+        },
+        {
+          "name": "speed_derivative_is_down_ramp_acceleration",
+          "of": "speed_down_ramp",
+          "signal": "acceleration_down_ramp",
+          "factor": 1,
+          "tol": 0.001
+        },
+        {
+          "name": "constant_down_ramp_acceleration",
+          "of": "acceleration_down_ramp",
+          "equals": 0,
+          "factor": 1,
+          "tol": 0.001
+        }
+      ],
+      "proportionalities": [
+        {
+          "name": "weight_scales_with_mass",
+          "param": "m",
+          "key": "weight",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "normal_force_scales_with_mass",
+          "param": "m",
+          "key": "normal_force",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "friction_force_scales_with_mass",
+          "param": "m",
+          "key": "friction_force",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "net_force_scales_with_mass",
+          "param": "m",
+          "key": "net_force_along_incline",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "acceleration_independent_of_mass",
+          "param": "m",
+          "key": "acceleration_along_incline",
+          "exponent": 0,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "friction_force_scales_with_mu",
+          "param": "mu",
+          "key": "friction_force",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "normal_force_independent_of_mu",
+          "param": "mu",
+          "key": "normal_force",
+          "exponent": 0,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "acceleration_scales_with_g",
+          "param": "g",
+          "key": "acceleration_along_incline",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "stopping_time_scales_with_initial_speed_when_decelerating",
+          "param": "v0",
+          "key": "stopping_time",
+          "exponent": 1,
+          "factor": 2,
+          "params": {
+            "mu": 1
+          },
+          "tol": 0.000001
+        }
+      ],
+      "directions": [
+        {
+          "name": "weight_points_down",
+          "a": "weight_arrow",
+          "b": "down",
+          "relation": "parallel",
+          "view": "fbd",
+          "params": {},
+          "tolDeg": 10
+        },
+        {
+          "name": "motion_has_downward_component",
+          "a": "motion",
+          "b": "down",
+          "relation": "toward",
+          "view": "scene",
+          "params": {},
+          "tolDeg": 10
+        },
+        {
+          "name": "friction_opposes_down_ramp_motion",
+          "a": "friction_arrow",
+          "b": "motion",
+          "relation": "antiparallel",
+          "view": "fbd",
+          "params": {},
+          "tolDeg": 10
+        },
+        {
+          "name": "normal_is_perpendicular_to_motion",
+          "a": "normal_arrow",
+          "b": "motion",
+          "relation": "perpendicular",
+          "view": "fbd",
+          "params": {},
+          "tolDeg": 10
+        },
+        {
+          "name": "normal_is_perpendicular_to_friction",
+          "a": "normal_arrow",
+          "b": "friction_arrow",
+          "relation": "perpendicular",
+          "view": "fbd",
+          "params": {},
+          "tolDeg": 10
+        },
+        {
+          "name": "parallel_weight_component_points_with_motion",
+          "a": "weight_parallel_arrow",
+          "b": "motion",
+          "relation": "parallel",
+          "view": "components",
+          "params": {},
+          "tolDeg": 10
+        },
+        {
+          "name": "perpendicular_weight_component_opposes_normal",
+          "a": "weight_perpendicular_arrow",
+          "b": "normal_arrow",
+          "relation": "antiparallel",
+          "view": "components",
+          "params": {},
+          "tolDeg": 10
+        },
+        {
+          "name": "default_net_force_points_down_ramp",
+          "a": "net_force_arrow",
+          "b": "motion",
+          "relation": "parallel",
+          "view": "components",
+          "params": {},
+          "tolDeg": 10
+        },
+        {
+          "name": "decelerating_net_force_points_up_ramp",
+          "a": "net_force_arrow",
+          "b": "motion",
+          "relation": "antiparallel",
+          "view": "components",
+          "params": {
+            "mu": 1
+          },
+          "tolDeg": 10
+        }
+      ],
+      "analytic": [
+        {
+          "name": "constant_acceleration_distance",
+          "signal": "distance_down_ramp",
+          "src": "(p, derived, times) => { const a = p.g * (Math.sin(p.theta) - p.mu * Math.cos(p.theta)); if (times.length && a < 0 && p.v0 + a * times[times.length - 1] < -1e-12) return null; return times.map(t => p.v0 * t + 0.5 * a * t * t); }",
+          "tol": 0.000001
+        },
+        {
+          "name": "constant_acceleration_speed",
+          "signal": "speed_down_ramp",
+          "src": "(p, derived, times) => { const a = p.g * (Math.sin(p.theta) - p.mu * Math.cos(p.theta)); if (times.length && a < 0 && p.v0 + a * times[times.length - 1] < -1e-12) return null; return times.map(t => p.v0 + a * t); }",
+          "tol": 0.000001
+        },
+        {
+          "name": "constant_acceleration_signal",
+          "signal": "acceleration_down_ramp",
+          "src": "(p, derived, times) => { const a = p.g * (Math.sin(p.theta) - p.mu * Math.cos(p.theta)); if (times.length && a < 0 && p.v0 + a * times[times.length - 1] < -1e-12) return null; return times.map(t => a); }",
+          "tol": 1e-9
+        }
+      ],
+      "invariants": [
+        {
+          "name": "weight_formula",
+          "description": "Weight equals m g for every parameter set.",
+          "src": "(p, derived, traj) => { const expected = p.m * p.g; return Math.abs(derived.weight - expected) / Math.max(1, Math.abs(expected)); }",
+          "tol": 1e-9
+        },
+        {
+          "name": "normal_force_formula",
+          "description": "Normal force equals the perpendicular component m g cos(theta).",
+          "src": "(p, derived, traj) => { const expected = p.m * p.g * Math.cos(p.theta); return Math.abs(derived.normal_force - expected) / Math.max(1, Math.abs(expected)); }",
+          "tol": 1e-9
+        },
+        {
+          "name": "friction_formula",
+          "description": "Kinetic friction magnitude equals mu times the normal force.",
+          "src": "(p, derived, traj) => { const expected = p.mu * p.m * p.g * Math.cos(p.theta); return Math.abs(derived.friction_force - expected) / Math.max(1, Math.abs(expected)); }",
+          "tol": 1e-9
+        },
+        {
+          "name": "net_force_formula",
+          "description": "Signed net force down the incline equals gravity's parallel component minus kinetic friction.",
+          "src": "(p, derived, traj) => { const expected = p.m * p.g * (Math.sin(p.theta) - p.mu * Math.cos(p.theta)); return Math.abs(derived.net_force_along_incline - expected) / Math.max(1, Math.abs(expected)); }",
+          "tol": 1e-9
+        },
+        {
+          "name": "newtons_second_law_along_incline",
+          "description": "The signed net force along the incline equals m times the signed acceleration.",
+          "src": "(p, derived, traj) => { const expected = p.m * derived.acceleration_along_incline; return Math.abs(derived.net_force_along_incline - expected) / Math.max(1, Math.abs(expected)); }",
+          "tol": 1e-9
+        },
+        {
+          "name": "acceleration_signal_matches_force_law",
+          "description": "Every acceleration sample equals the constant signed acceleration from the force balance.",
+          "src": "(p, derived, traj) => { const expected = p.g * (Math.sin(p.theta) - p.mu * Math.cos(p.theta)); const xs = traj.signals.acceleration_down_ramp; let worst = 0; for (let i = 0; i < xs.length; i++) worst = Math.max(worst, Math.abs(xs[i] - expected)); return worst; }",
+          "tol": 1e-7
+        }
+      ]
+    }
+  },
+  "primitiveDefs": [],
+  "provenance": {
+    "problem": "A 5 kg block rests on a rough incline that makes a 30° angle with the horizontal. The coefficient of friction is 0.3. The block is pushed down the ramp with an initial speed of 2 m/s along the incline. Find the weight, the normal force, the friction force, and the net force along the incline. Then determine the block's acceleration and describe how its speed and distance traveled down the ramp change with time.",
+    "storedAt": "2026-11-19T03:20:24.764Z",
+    "attemptsToValid": 2,
+    "promptHash": "479bc43a"
+  }
+}

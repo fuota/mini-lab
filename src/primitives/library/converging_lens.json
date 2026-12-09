@@ -1,0 +1,23 @@
+{
+  "name": "converging_lens",
+  "description": "Thin converging lens symbol: vertical line with arrowheads at both ends, centered at the given point.",
+  "args": [
+    {
+      "name": "center",
+      "type": "vec",
+      "description": "Center point of the lens symbol.",
+      "default": {
+        "x": 50,
+        "y": 40
+      }
+    },
+    {
+      "name": "height",
+      "type": "number",
+      "description": "Total height of the lens symbol in world units.",
+      "default": 30
+    }
+  ],
+  "anchorsSrc": "(args) => ({ center: { x: args.center.x, y: args.center.y }, top: { x: args.center.x, y: args.center.y + args.height / 2 }, bottom: { x: args.center.x, y: args.center.y - args.height / 2 } })",
+  "expandSrc": "(args) => { const x = args.center.x; const y = args.center.y; const hh = Math.max(1, args.height / 2); const top = { x: x, y: y + hh }; const bottom = { x: x, y: y - hh }; const w = Math.min(4, hh / 3); return [ { kind: 'line', from: bottom, to: top, dashed: false }, { kind: 'polyline', points: [ { x: x - w, y: y + hh - w }, { x: x, y: y + hh }, { x: x + w, y: y + hh - w } ], closed: false, id: 'lens-top-arrow' }, { kind: 'polyline', points: [ { x: x - w, y: y - hh + w }, { x: x, y: y - hh }, { x: x + w, y: y - hh + w } ], closed: false, id: 'lens-bottom-arrow' } ]; }"
+}

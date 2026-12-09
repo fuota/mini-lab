@@ -1,0 +1,25 @@
+{
+  "name": "capacitor",
+  "description": "A capacitor drawn as two parallel plates centered at a point, with leads extending from the plates.",
+  "args": [
+    {
+      "name": "center",
+      "type": "vec",
+      "description": "Center point of the capacitor"
+    },
+    {
+      "name": "width",
+      "type": "number",
+      "description": "Width of each plate",
+      "default": 10
+    },
+    {
+      "name": "gap",
+      "type": "number",
+      "description": "Distance between the plates",
+      "default": 3
+    }
+  ],
+  "anchorsSrc": "(args) => ({ left: { x: args.center.x - args.gap / 2, y: args.center.y }, right: { x: args.center.x + args.gap / 2, y: args.center.y } })",
+  "expandSrc": "(args) => { const center = args.center; const width = args.width; const gap = args.gap; const halfW = width / 2; const halfGap = gap / 2; const cmds = []; cmds.push({ kind: 'line', from: { x: center.x - halfGap, y: center.y + halfW }, to: { x: center.x - halfGap, y: center.y - halfW } }); cmds.push({ kind: 'line', from: { x: center.x + halfGap, y: center.y + halfW }, to: { x: center.x + halfGap, y: center.y - halfW } }); cmds.push({ kind: 'line', from: { x: center.x - halfGap, y: center.y }, to: { x: center.x - halfGap - width * 0.2, y: center.y } }); cmds.push({ kind: 'line', from: { x: center.x + halfGap, y: center.y }, to: { x: center.x + halfGap + width * 0.2, y: center.y } }); return cmds; }"
+}

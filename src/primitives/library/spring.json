@@ -1,0 +1,30 @@
+{
+  "name": "spring",
+  "description": "A horizontal zigzag spring from one point to another, with straight leads at both ends.",
+  "args": [
+    {
+      "name": "from",
+      "type": "vec",
+      "description": "Attach point at the wall end."
+    },
+    {
+      "name": "to",
+      "type": "vec",
+      "description": "Attach point at the block end."
+    },
+    {
+      "name": "coils",
+      "type": "number",
+      "description": "Number of zigzag segments (unchanged when stretched).",
+      "default": 8
+    },
+    {
+      "name": "width",
+      "type": "number",
+      "description": "Zigzag amplitude in world units.",
+      "default": 7
+    }
+  ],
+  "anchorsSrc": "(args) => ({ start: { x: args.from.x, y: args.from.y }, end: { x: args.to.x, y: args.to.y } })",
+  "expandSrc": "(args) => {\n  const from = args.from, to = args.to;\n  const coils = Math.max(1, Math.round(args.coils || 8));\n  const w = args.width || 7;\n  const dx = to.x - from.x, dy = to.y - from.y;\n  const len = Math.sqrt(dx * dx + dy * dy);\n  if (len < 1e-9) {\n    return [{ kind: 'polyline', points: [{ x: from.x, y: from.y }, { x: to.x, y: to.y }], id: 'coil' }];\n  }\n  const ux = dx / len, uy = dy / len;\n  const px = -uy, py = ux;\n  const lead = Math.min(4, len * 0.12);\n  const zigLen = len - 2 * lead;\n  const pts = [];\n  pts.push({ x: from.x, y: from.y });\n  const leadEnd = { x: from.x + ux * lead, y: from.y + uy * lead };\n  pts.push(leadEnd);\n  for (let i = 1; i <= coils; i++) {\n    const frac = i / (coils + 1);\n    const along = lead + frac * zigLen;\n    const sgn = (i % 2 === 1) ? 1 : -1;\n    pts.push({ x: from.x + ux * along + px * w * sgn, y: from.y + uy * along + py * w * sgn });\n  }\n  pts.push({ x: from.x + ux * (len - lead), y: from.y + uy * (len - lead) });\n  pts.push({ x: to.x, y: to.y });\n  return [{ kind: 'polyline', points: pts, id: 'coil' }];\n}"
+}

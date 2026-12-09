@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+.vite/
+coverage/
+
+# generated-script output (raw LLM attempts); pin good ones to src/modules/fixture
+scripts/out/

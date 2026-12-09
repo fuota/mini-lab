@@ -1,0 +1,274 @@
+{
+  "kind": "spring_mass",
+  "params": [
+    {
+      "name": "m",
+      "label": "Mass",
+      "min": 0.1,
+      "max": 5,
+      "default": 0.5,
+      "step": 0.1,
+      "unit": "kg"
+    },
+    {
+      "name": "k",
+      "label": "Spring constant",
+      "min": 10,
+      "max": 500,
+      "default": 200,
+      "step": 5,
+      "unit": "N/m"
+    },
+    {
+      "name": "A",
+      "label": "Initial displacement",
+      "min": 0,
+      "max": 0.3,
+      "default": 0.1,
+      "step": 0.01,
+      "unit": "m"
+    },
+    {
+      "name": "b",
+      "label": "Damping coefficient",
+      "min": 0,
+      "max": 10,
+      "default": 0,
+      "step": 0.1,
+      "unit": "N·s/m"
+    }
+  ],
+  "solveSrc": "(p) => {\n  const m = p.m, k = p.k, A = p.A, b = p.b;\n  const g = 9.81;\n  const omega0 = Math.sqrt(k / m);\n  const period = 2 * Math.PI / omega0;\n  const springForce = k * A;\n  const weight = m * g;\n  const normal = m * g;\n  const maxSpeed = A * omega0;\n  const energy = 0.5 * k * A * A;\n  const zeta = b / (2 * Math.sqrt(k * m));\n  let regime;\n  if (b === 0) regime = \"undamped\";\n  else if (Math.abs(zeta - 1) < 1e-9) regime = \"critical\";\n  else if (zeta < 1) regime = \"underdamped\";\n  else regime = \"overdamped\";\n  return { m, k, A, b, g, omega0, period, springForce, weight, normal, maxSpeed, energy, zeta, regime };\n}",
+  "renderSrc": "(p, derived, view, state) => {\n  const cmds = [];\n  const floorY = 40;\n  const blockCY = 46;\n  const blockW = 12, blockH = 12;\n  const scale = 80;\n  const eqCenterX = 60;\n  const wallRight = 10;\n  const dx = (state && typeof state.x === 'number') ? state.x : p.A;\n  const cx = eqCenterX + dx * scale;\n  const blockLeft = cx - blockW / 2;\n  const blockRight = cx + blockW / 2;\n\n  if (view === 'fbd') {\n    const fc = { x: 50, y: 50 };\n    cmds.push({ kind: 'rect', center: fc, w: blockW, h: blockH, rotation: 0, id: 'block' });\n    const arrowScale = 24 / Math.max(derived.springForce, derived.weight, derived.normal, 1e-9);\n    const fsLen = derived.springForce * arrowScale;\n    const mgLen = derived.weight * arrowScale;\n    const nLen = derived.normal * arrowScale;\n    cmds.push({ kind: 'arrow', from: { x: fc.x, y: fc.y }, to: { x: fc.x - fsLen, y: fc.y }, color: '#d64545', label: 'F_s = ' + derived.springForce.toFixed(1) + ' N', id: 'force-spring' });\n    cmds.push({ kind: 'arrow', from: { x: fc.x, y: fc.y }, to: { x: fc.x, y: fc.y - mgLen }, color: '#3b7dd8', label: 'mg = ' + derived.weight.toFixed(1) + ' N', id: 'force-gravity' });\n    cmds.push({ kind: 'arrow', from: { x: fc.x, y: fc.y }, to: { x: fc.x, y: fc.y + nLen }, color: '#2e9e5b', label: 'N = ' + derived.normal.toFixed(1) + ' N', id: 'force-normal' });\n    cmds.push({ kind: 'text', at: { x: 50, y: 88 }, content: 'Free-body diagram (at x = +A)' });\n    return cmds;\n  }\n\n  cmds.push({ kind: 'polyline', points: [{ x: 0, y: floorY }, { x: 100, y: floorY }], id: 'floor' });\n  cmds.push({ kind: 'polygon', points: [{ x: 0, y: floorY }, { x: wallRight, y: floorY }, { x: wallRight, y: floorY + 52 }, { x: 0, y: floorY + 52 }], fill: '#9aa5b1', id: 'wall' });\n  cmds.push({ kind: 'polyline', points: [{ x: eqCenterX, y: floorY }, { x: eqCenterX, y: floorY + 24 }], dashed: true, id: 'equilibrium' });\n  cmds.push({ kind: 'use', primitive: 'spring', args: { from: { x: wallRight, y: blockCY }, to: { x: blockLeft, y: blockCY }, coils: 8, width: 5 }, id: 'spring' });\n  cmds.push({ kind: 'rect', center: { x: cx, y: blockCY }, w: blockW, h: blockH, rotation: 0, id: 'block' });\n  cmds.push({ kind: 'text', at: { x: 50, y: 88 }, content: 'm = ' + derived.m.toFixed(1) + ' kg, k = ' + derived.k.toFixed(0) + ' N/m, A = ' + derived.A.toFixed(2) + ' m' });\n  cmds.push({ kind: 'text', at: { x: 50, y: 94 }, content: 'T = ' + derived.period.toFixed(2) + ' s, v_max = ' + derived.maxSpeed.toFixed(2) + ' m/s, damping: ' + derived.regime });\n  return cmds;\n}",
+  "formulasSrc": "(p, derived) => {\n  const fs = derived.springForce.toFixed(2);\n  const w = derived.weight.toFixed(2);\n  const n = derived.normal.toFixed(2);\n  const kA = (derived.k * derived.A).toFixed(2);\n  const out = [\n    { stepId: 'setup', latex: 'x(0) = ' + derived.A.toFixed(2) + '\\\\,\\\\text{m},\\\\quad v(0) = 0', forces: [] },\n    { stepId: 'spring-force', latex: 'F_s = kA = ' + derived.k.toFixed(2) + ' \\\\times ' + derived.A.toFixed(2) + ' = ' + fs + '\\\\,\\\\text{N}', forces: ['force-spring'] },\n    { stepId: 'weight-and-normal', latex: 'mg = ' + w + '\\\\,\\\\text{N},\\\\quad N = ' + n + '\\\\,\\\\text{N}', forces: ['force-gravity', 'force-normal'] },\n    { stepId: 'equation-of-motion', latex: 'm\\\\,x\\'\\' = -kx' + (derived.b > 0 ? ' - b\\\\,x\\'' : '') + ',\\\\quad \\\\omega_0 = \\\\sqrt{k/m} = ' + derived.omega0.toFixed(2) + '\\\\,\\\\text{rad/s}', forces: [] }\n  ];\n  if (derived.b === 0) {\n    out.push({ stepId: 'period-and-speed', latex: 'T = 2\\\\pi/\\\\omega_0 = ' + derived.period.toFixed(2) + '\\\\,\\\\text{s},\\\\quad v_{max} = A\\\\omega_0 = ' + derived.maxSpeed.toFixed(2) + '\\\\,\\\\text{m/s}', forces: [] });\n  }\n  return out;\n}",
+  "simulateSrc": "(p, derived) => {\n  const m = p.m, k = p.k, A = p.A, b = p.b;\n  if (A === 0) {\n    return { moves: false, reason: 'The block starts at equilibrium with zero velocity, so it stays at rest.', duration: 0, dt: 1, signals: { x: [0], v: [0] } };\n  }\n  const omega0 = Math.sqrt(k / m);\n  const period = 2 * Math.PI / omega0;\n  const duration = 5 * period;\n  const dt = period / 200;\n  const n = Math.round(duration / dt) + 1;\n  const xs = new Array(n);\n  const vs = new Array(n);\n  const gamma = b / (2 * m);\n  const regime = derived.regime;\n  for (let i = 0; i < n; i++) {\n    const t = i * dt;\n    let x, v;\n    if (regime === 'undamped') {\n      x = A * Math.cos(omega0 * t);\n      v = -A * omega0 * Math.sin(omega0 * t);\n    } else if (regime === 'underdamped') {\n      const wd = Math.sqrt(omega0 * omega0 - gamma * gamma);\n      const e = Math.exp(-gamma * t);\n      x = A * e * (Math.cos(wd * t) + (gamma / wd) * Math.sin(wd * t));\n      v = A * e * (wd * Math.sin(wd * t) - (gamma * gamma / wd) * Math.sin(wd * t) - (gamma / wd) * wd * Math.cos(wd * t) + (gamma / wd) * wd * Math.cos(wd * t) - gamma * Math.cos(wd * t) - (gamma * gamma / wd) * Math.sin(wd * t));\n      v = A * e * (-(omega0 * omega0 / wd) * Math.sin(wd * t));\n    } else if (regime === 'critical') {\n      const e = Math.exp(-gamma * t);\n      x = A * (1 + gamma * t) * e;\n      v = -A * gamma * gamma * t * e;\n    } else {\n      const disc = Math.sqrt(gamma * gamma - omega0 * omega0);\n      const r1 = -gamma + disc;\n      const r2 = -gamma - disc;\n      const c1 = -A * r2 / (r1 - r2);\n      const c2 = A * r1 / (r1 - r2);\n      x = c1 * Math.exp(r1 * t) + c2 * Math.exp(r2 * t);\n      v = c1 * r1 * Math.exp(r1 * t) + c2 * r2 * Math.exp(r2 * t);\n    }\n    xs[i] = x;\n    vs[i] = v;\n  }\n  const note = regime === 'undamped' ? 'Showing the first 5 periods; the motion repeats.'\n    : regime === 'underdamped' ? 'Showing the first 5 periods of the undamped motion; the amplitude keeps shrinking.'\n    : regime === 'critical' ? 'Critically damped: the block returns to rest without oscillating (shown for 5 undamped periods).'\n    : 'Overdamped: the block creeps back to rest without oscillating (shown for 5 undamped periods).';\n  return { moves: true, duration, dt, signals: { x: xs, v: vs }, note };\n}",
+  "steps": [
+    {
+      "id": "setup",
+      "goal": "Place the block at x = +A on a frictionless floor, spring attached to the wall on the left.",
+      "view": "scene",
+      "depends_on": [
+        "m",
+        "k",
+        "A"
+      ]
+    },
+    {
+      "id": "spring-force",
+      "goal": "Find the spring force at the release position: F_s = kA.",
+      "view": "fbd",
+      "depends_on": [
+        "setup",
+        "k",
+        "A"
+      ]
+    },
+    {
+      "id": "weight-and-normal",
+      "goal": "Show mg and N, which are equal and opposite and therefore cancel.",
+      "view": "fbd",
+      "depends_on": [
+        "setup",
+        "m"
+      ]
+    },
+    {
+      "id": "equation-of-motion",
+      "goal": "Write m x'' = -kx (plus -b x' when damped) and find omega_0 = sqrt(k/m).",
+      "view": "fbd",
+      "depends_on": [
+        "spring-force",
+        "weight-and-normal",
+        "b"
+      ]
+    },
+    {
+      "id": "period-and-speed",
+      "goal": "For b = 0, compute T = 2*pi/omega_0 and v_max = A*omega_0; damping shrinks and slows the oscillation.",
+      "view": "scene",
+      "depends_on": [
+        "equation-of-motion"
+      ]
+    }
+  ],
+  "quantities": [
+    {
+      "id": "force-spring",
+      "label": "Spring force",
+      "derivedKey": "springForce",
+      "kind": "vector",
+      "unit": "N"
+    },
+    {
+      "id": "force-gravity",
+      "label": "Weight",
+      "derivedKey": "weight",
+      "kind": "vector",
+      "unit": "N"
+    },
+    {
+      "id": "force-normal",
+      "label": "Normal force",
+      "derivedKey": "normal",
+      "kind": "vector",
+      "unit": "N"
+    }
+  ],
+  "primitives": [
+    "spring"
+  ],
+  "checks": {
+    "testCases": [
+      {
+        "name": "angular frequency",
+        "params": {
+          "k": 200,
+          "m": 0.5
+        },
+        "expect": {
+          "omega0": 20
+        }
+      },
+      {
+        "name": "period",
+        "params": {
+          "k": 200,
+          "m": 0.5
+        },
+        "expect": {
+          "period": 0.3141592653589793
+        }
+      },
+      {
+        "name": "maximum speed",
+        "params": {
+          "k": 200,
+          "m": 0.5,
+          "A": 0.1
+        },
+        "expect": {
+          "maxSpeed": 2
+        }
+      },
+      {
+        "name": "initial spring force",
+        "params": {
+          "k": 200,
+          "A": 0.1
+        },
+        "expect": {
+          "springForce": 20
+        }
+      },
+      {
+        "name": "initial energy",
+        "params": {
+          "k": 200,
+          "A": 0.1
+        },
+        "expect": {
+          "energy": 1
+        }
+      }
+    ],
+    "limitingCases": [
+      {
+        "name": "zero amplitude does not move",
+        "params": {
+          "A": 0
+        },
+        "expect": {
+          "maxSpeed": 0,
+          "energy": 0,
+          "springForce": 0
+        }
+      },
+      {
+        "name": "frequency independent of amplitude",
+        "params": {
+          "k": 200,
+          "m": 0.5,
+          "A": 0.2
+        },
+        "expect": {
+          "omega0": 20
+        }
+      },
+      {
+        "name": "frequency independent of damping",
+        "params": {
+          "k": 200,
+          "m": 0.5,
+          "b": 5
+        },
+        "expect": {
+          "omega0": 20
+        }
+      }
+    ],
+    "initialConditions": [
+      {
+        "name": "starts at +A at rest",
+        "params": {},
+        "signals": {
+          "x": 0.1,
+          "v": 0
+        }
+      }
+    ],
+    "derivatives": [
+      {
+        "name": "velocity is dx/dt",
+        "of": "x",
+        "signal": "v",
+        "tol": 0.001
+      }
+    ],
+    "analytic": [
+      {
+        "name": "undamped x(t)",
+        "signal": "x",
+        "src": "(p, derived, times) => (p.b === 0 ? times.map(t => p.A * Math.cos(derived.omega0 * t)) : null)",
+        "tol": 1e-06
+      },
+      {
+        "name": "underdamped x(t)",
+        "signal": "x",
+        "src": "(p, derived, times) => { const z = derived.zeta; if (p.b > 0 && z < 1 - 1e-9) { const wd = derived.omega0 * Math.sqrt(1 - z*z); const g = p.b / (2*p.m); return times.map(t => p.A * Math.exp(-g*t) * (Math.cos(wd*t) + (g/wd)*Math.sin(wd*t))); } return null; }",
+        "tol": 1e-06
+      },
+      {
+        "name": "critical x(t)",
+        "signal": "x",
+        "src": "(p, derived, times) => { const z = derived.zeta; if (p.b > 0 && Math.abs(z - 1) <= 1e-9) { const g = derived.omega0; return times.map(t => p.A * Math.exp(-g*t) * (1 + g*t)); } return null; }",
+        "tol": 1e-06
+      },
+      {
+        "name": "overdamped x(t)",
+        "signal": "x",
+        "src": "(p, derived, times) => { const z = derived.zeta; if (p.b > 0 && z > 1 + 1e-9) { const r = Math.sqrt(z*z - 1); const g1 = derived.omega0 * (z - r); const g2 = derived.omega0 * (z + r); return times.map(t => p.A * (g2 * Math.exp(-g1*t) - g1 * Math.exp(-g2*t)) / (g2 - g1)); } return null; }",
+        "tol": 1e-06
+      }
+    ],
+    "invariants": [
+      {
+        "name": "energy conservation without damping",
+        "description": "0.5*m*v^2 + 0.5*k*x^2 stays at its initial value 0.5*k*A^2 when b = 0",
+        "src": "(p, derived, traj) => { if (p.b !== 0 || !traj.moves) return 0; const E0 = 0.5 * p.k * p.A * p.A; const xs = traj.signals.x, vs = traj.signals.v; let worst = 0; for (let i = 0; i < xs.length; i++) { const Ei = 0.5 * p.m * vs[i] * vs[i] + 0.5 * p.k * xs[i] * xs[i]; const r = Math.abs(Ei - E0) / E0; if (r > worst) worst = r; } return worst; }",
+        "tol": 1e-06
+      },
+      {
+        "name": "energy non-increasing with damping",
+        "description": "with b > 0 mechanical energy never increases above its initial value",
+        "src": "(p, derived, traj) => { if (p.b <= 0 || !traj.moves) return 0; const E0 = 0.5 * p.k * p.A * p.A; const xs = traj.signals.x, vs = traj.signals.v; let worst = 0; for (let i = 0; i < xs.length; i++) { const Ei = 0.5 * p.m * vs[i] * vs[i] + 0.5 * p.k * xs[i] * xs[i]; const r = Math.max(0, Ei - E0) / E0; if (r > worst) worst = r; } return worst; }",
+        "tol": 1e-06
+      },
+      {
+        "name": "energy strictly dissipates with damping",
+        "description": "final mechanical energy is strictly lower than initial when b > 0 and A > 0",
+        "src": "(p, derived, traj) => { if (p.b <= 0 || p.A <= 0 || !traj.moves) return 0; const E0 = 0.5 * p.k * p.A * p.A; const xs = traj.signals.x, vs = traj.signals.v; const n = xs.length - 1; const Ef = 0.5 * p.m * vs[n] * vs[n] + 0.5 * p.k * xs[n] * xs[n]; return Math.max(0, Ef - E0 * (1 - 1e-9)) / E0; }",
+        "tol": 1e-06
+      }
+    ]
+  }
+}

@@ -1,0 +1,1235 @@
+{
+ "constants": {
+  "g": 9.81,
+  "G": 6.674e-11,
+  "M_E": 5.972e+24,
+  "R_E": 6371000.0,
+  "k_e": 8987500000.0,
+  "eps0": 8.854e-12,
+  "mu0": 1.2566e-06,
+  "c": 299800000.0,
+  "h": 6.626e-34,
+  "e": 1.602e-19,
+  "m_e": 9.109e-31,
+  "m_p": 1.6726e-27,
+  "hc_eV_nm": 1239.84,
+  "R_gas": 8.314,
+  "rho_w": 1000,
+  "P_atm": 101325
+ },
+ "frozen": "2026-12-06",
+ "note": "Held-out set. Written after sweep 3 and before any run on it. Never edited to pass; run once.",
+ "problems": [
+  {
+   "id": "u01-routine-braking",
+   "unit": 1,
+   "role": "routine",
+   "text": "A cyclist moving at 12 m/s brakes with a constant deceleration of 3.0 m/s² until stopping. Find the stopping time and the stopping distance.",
+   "givens": {
+    "v0": 12,
+    "a": 3.0
+   },
+   "answers": [
+    {
+     "name": "stopping time",
+     "unit": "s",
+     "formula": "v0/a",
+     "value": 4.0
+    },
+    {
+     "name": "stopping distance",
+     "unit": "m",
+     "formula": "v0**2/(2*a)",
+     "value": 24.0
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "x-t plot"
+   ],
+   "diagram": "cyclist decelerating along a line with velocity arrow shrinking"
+  },
+  {
+   "id": "u01-twist-horizontal-throw",
+   "unit": 1,
+   "role": "twist",
+   "text": "A stone is thrown horizontally at 8.0 m/s from the top of a 20 m high wall. Ignore air resistance. Find the time to reach the ground, the horizontal distance travelled, and the speed just before impact.",
+   "givens": {
+    "v0": 8.0,
+    "H": 20
+   },
+   "answers": [
+    {
+     "name": "fall time",
+     "unit": "s",
+     "formula": "sqrt(2*H/g)",
+     "value": 2.019
+    },
+    {
+     "name": "horizontal distance",
+     "unit": "m",
+     "formula": "v0*sqrt(2*H/g)",
+     "value": 16.15
+    },
+    {
+     "name": "impact speed",
+     "unit": "m/s",
+     "formula": "sqrt(v0**2+2*g*H)",
+     "value": 21.36
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "trajectory curve"
+   ],
+   "diagram": "half-parabola from the wall top to the ground"
+  },
+  {
+   "id": "u02-routine-hanging-elevator",
+   "unit": 2,
+   "role": "routine",
+   "text": "A 70 kg person stands on a scale in an elevator that accelerates upward at 1.5 m/s². Find the scale reading and the person's weight.",
+   "givens": {
+    "m": 70,
+    "a": 1.5
+   },
+   "answers": [
+    {
+     "name": "scale reading",
+     "unit": "N",
+     "formula": "m*(g+a)",
+     "value": 791.7
+    },
+    {
+     "name": "weight",
+     "unit": "N",
+     "formula": "m*g",
+     "value": 686.7
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "elevator box"
+   ],
+   "diagram": "person in elevator with weight and normal force arrows"
+  },
+  {
+   "id": "u02-twist-atwood",
+   "unit": 2,
+   "role": "twist",
+   "text": "Two blocks of 3.0 kg and 5.0 kg hang on either side of a light frictionless pulley, connected by a light string, and are released from rest. Find the acceleration of the blocks and the tension in the string.",
+   "givens": {
+    "m1": 3.0,
+    "m2": 5.0
+   },
+   "answers": [
+    {
+     "name": "acceleration",
+     "unit": "m/s^2",
+     "formula": "(m2-m1)*g/(m1+m2)",
+     "value": 2.453
+    },
+    {
+     "name": "tension",
+     "unit": "N",
+     "formula": "2*m1*m2*g/(m1+m2)",
+     "value": 36.79
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "pulley",
+    "rope"
+   ],
+   "diagram": "Atwood machine with two hanging masses and force arrows"
+  },
+  {
+   "id": "u03-routine-spring-launch",
+   "unit": 3,
+   "role": "routine",
+   "text": "A spring of constant 400 N/m is compressed 0.15 m and launches a 0.25 kg ball horizontally on a frictionless surface. Find the energy stored in the spring and the launch speed of the ball.",
+   "givens": {
+    "k": 400,
+    "x": 0.15,
+    "m": 0.25
+   },
+   "answers": [
+    {
+     "name": "stored energy",
+     "unit": "J",
+     "formula": "0.5*k*x**2",
+     "value": 4.5
+    },
+    {
+     "name": "launch speed",
+     "unit": "m/s",
+     "formula": "x*sqrt(k/m)",
+     "value": 6.0
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "spring"
+   ],
+   "diagram": "compressed spring pushing a ball, then ball moving away"
+  },
+  {
+   "id": "u03-twist-pendulum-speed",
+   "unit": 3,
+   "role": "twist",
+   "text": "A 0.8 kg pendulum bob on a 2.0 m string is released from rest with the string at 40° from the vertical. Ignore air resistance. Find the speed of the bob at the lowest point and the string tension there.",
+   "givens": {
+    "m": 0.8,
+    "L": 2.0,
+    "theta": 40
+   },
+   "answers": [
+    {
+     "name": "speed at bottom",
+     "unit": "m/s",
+     "formula": "sqrt(2*g*L*(1-cos(rad(theta))))",
+     "value": 3.03
+    },
+    {
+     "name": "tension at bottom",
+     "unit": "N",
+     "formula": "m*g+m*2*g*(1-cos(rad(theta)))",
+     "value": 11.52
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "pendulum rod"
+   ],
+   "diagram": "pendulum released from 40 degrees swinging to the bottom"
+  },
+  {
+   "id": "u04-routine-recoil",
+   "unit": 4,
+   "role": "routine",
+   "text": "A 4.0 kg rifle fires a 0.010 kg bullet horizontally at 600 m/s. The rifle is free to recoil. Find the recoil speed of the rifle and the total momentum after firing.",
+   "givens": {
+    "M": 4.0,
+    "m": 0.01,
+    "v": 600
+   },
+   "answers": [
+    {
+     "name": "recoil speed",
+     "unit": "m/s",
+     "formula": "m*v/M",
+     "value": 1.5
+    },
+    {
+     "name": "total momentum",
+     "unit": "kg m/s",
+     "formula": "m*v-M*(m*v/M)",
+     "value": 0.0
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "event-driven motion"
+   ],
+   "diagram": "rifle and bullet moving apart with momentum arrows"
+  },
+  {
+   "id": "u04-twist-sticky-collision",
+   "unit": 4,
+   "role": "twist",
+   "text": "A 3.0 kg cart moving right at 4.0 m/s collides with a 2.0 kg cart moving left at 1.0 m/s, and the carts stick together. Find their common velocity after the collision and the kinetic energy lost.",
+   "givens": {
+    "m1": 3.0,
+    "v1": 4.0,
+    "m2": 2.0,
+    "v2": 1.0
+   },
+   "answers": [
+    {
+     "name": "final velocity",
+     "unit": "m/s",
+     "formula": "(m1*v1-m2*v2)/(m1+m2)",
+     "value": 2.0
+    },
+    {
+     "name": "kinetic energy lost",
+     "unit": "J",
+     "formula": "0.5*m1*v1**2+0.5*m2*v2**2-0.5*(m1+m2)*((m1*v1-m2*v2)/(m1+m2))**2",
+     "value": 15.0
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "collision event"
+   ],
+   "diagram": "two carts approaching, then moving together"
+  },
+  {
+   "id": "u05-routine-flywheel",
+   "unit": 5,
+   "role": "routine",
+   "text": "A flywheel with moment of inertia 2.5 kg·m² starts from rest and is driven by a constant torque of 10 N·m for 4.0 s. Find its angular acceleration and its final angular speed.",
+   "givens": {
+    "I": 2.5,
+    "tau": 10,
+    "t": 4.0
+   },
+   "answers": [
+    {
+     "name": "angular acceleration",
+     "unit": "rad/s^2",
+     "formula": "tau/I",
+     "value": 4.0
+    },
+    {
+     "name": "final angular speed",
+     "unit": "rad/s",
+     "formula": "tau/I*t",
+     "value": 16.0
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "rotating disk marker"
+   ],
+   "diagram": "disk with a torque arrow and a rotating marker line"
+  },
+  {
+   "id": "u05-twist-seesaw",
+   "unit": 5,
+   "role": "twist",
+   "text": "A uniform 4.0 m seesaw of mass 10 kg is pivoted at its centre. A 30 kg child sits 1.6 m to the left of the pivot. Find how far to the right of the pivot a 40 kg child must sit for balance, and the force the pivot exerts.",
+   "givens": {
+    "L": 4.0,
+    "M": 10,
+    "m1": 30,
+    "d1": 1.6,
+    "m2": 40
+   },
+   "answers": [
+    {
+     "name": "balance distance",
+     "unit": "m",
+     "formula": "m1*d1/m2",
+     "value": 1.2
+    },
+    {
+     "name": "pivot force",
+     "unit": "N",
+     "formula": "(M+m1+m2)*g",
+     "value": 784.8
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "pivot"
+   ],
+   "diagram": "seesaw on a pivot with two children and weight arrows"
+  },
+  {
+   "id": "u06-routine-surface-gravity",
+   "unit": 6,
+   "role": "routine",
+   "text": "A planet has mass 6.4 × 10^23 kg and radius 3.4 × 10^6 m. Find the gravitational acceleration at its surface and the weight there of a 50 kg probe.",
+   "givens": {
+    "M": 6.4e+23,
+    "R": 3400000.0,
+    "m": 50
+   },
+   "answers": [
+    {
+     "name": "surface gravity",
+     "unit": "m/s^2",
+     "formula": "G*M/R**2",
+     "value": 3.695
+    },
+    {
+     "name": "probe weight",
+     "unit": "N",
+     "formula": "m*G*M/R**2",
+     "value": 184.7
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "planet circle"
+   ],
+   "diagram": "planet with a probe on its surface and a weight arrow"
+  },
+  {
+   "id": "u06-twist-orbit-period",
+   "unit": 6,
+   "role": "twist",
+   "text": "A satellite orbits Earth in a circle of radius 2.0 × 10^7 m. Find its orbital speed and its period in hours.",
+   "givens": {
+    "r": 20000000.0
+   },
+   "answers": [
+    {
+     "name": "orbital speed",
+     "unit": "m/s",
+     "formula": "sqrt(G*M_E/r)",
+     "value": 4464.0
+    },
+    {
+     "name": "period",
+     "unit": "h",
+     "formula": "2*pi*r/sqrt(G*M_E/r)/3600",
+     "value": 7.819
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "orbit path"
+   ],
+   "diagram": "Earth with a satellite on a circular orbit"
+  },
+  {
+   "id": "u07-routine-vertical-spring",
+   "unit": 7,
+   "role": "routine",
+   "text": "A 0.30 kg mass hangs from a vertical spring of constant 30 N/m. Find how far the spring stretches at equilibrium and the period of small vertical oscillations.",
+   "givens": {
+    "m": 0.3,
+    "k": 30
+   },
+   "answers": [
+    {
+     "name": "equilibrium stretch",
+     "unit": "m",
+     "formula": "m*g/k",
+     "value": 0.0981
+    },
+    {
+     "name": "period",
+     "unit": "s",
+     "formula": "2*pi*sqrt(m/k)",
+     "value": 0.6283
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "spring"
+   ],
+   "diagram": "vertical spring with a hanging mass oscillating about equilibrium"
+  },
+  {
+   "id": "u07-twist-pendulum-energy",
+   "unit": 7,
+   "role": "twist",
+   "text": "A simple pendulum of length 0.90 m swings with a small amplitude of 0.050 m measured along the arc. Find its period and its maximum speed.",
+   "givens": {
+    "L": 0.9,
+    "A": 0.05
+   },
+   "answers": [
+    {
+     "name": "period",
+     "unit": "s",
+     "formula": "2*pi*sqrt(L/g)",
+     "value": 1.903
+    },
+    {
+     "name": "maximum speed",
+     "unit": "m/s",
+     "formula": "A*sqrt(g/L)",
+     "value": 0.1651
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "pendulum rod"
+   ],
+   "diagram": "pendulum swinging with small amplitude"
+  },
+  {
+   "id": "u08-routine-string-speed",
+   "unit": 8,
+   "role": "routine",
+   "text": "A string of linear density 0.0050 kg/m is under a tension of 80 N. Find the speed of transverse waves on it and the wavelength of a 100 Hz wave.",
+   "givens": {
+    "mu": 0.005,
+    "T": 80,
+    "f": 100
+   },
+   "answers": [
+    {
+     "name": "wave speed",
+     "unit": "m/s",
+     "formula": "sqrt(T/mu)",
+     "value": 126.5
+    },
+    {
+     "name": "wavelength",
+     "unit": "m",
+     "formula": "sqrt(T/mu)/f",
+     "value": 1.265
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "wave curve"
+   ],
+   "diagram": "sinusoidal wave on a string with wavelength marked"
+  },
+  {
+   "id": "u08-twist-open-pipe",
+   "unit": 8,
+   "role": "twist",
+   "text": "An organ pipe open at both ends is 0.85 m long. Take the speed of sound as 340 m/s. Find the fundamental frequency and the frequency of the second harmonic.",
+   "givens": {
+    "L": 0.85,
+    "v": 340
+   },
+   "answers": [
+    {
+     "name": "fundamental",
+     "unit": "Hz",
+     "formula": "v/(2*L)",
+     "value": 200.0
+    },
+    {
+     "name": "second harmonic",
+     "unit": "Hz",
+     "formula": "2*v/(2*L)",
+     "value": 400.0
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "standing wave curve"
+   ],
+   "diagram": "open pipe with the displacement standing wave drawn inside"
+  },
+  {
+   "id": "u09-routine-hydraulic-lift",
+   "unit": 9,
+   "role": "routine",
+   "text": "A hydraulic lift has a small piston of area 0.010 m² and a large piston of area 0.50 m². A force of 200 N is applied to the small piston. Find the force on the large piston and the pressure in the fluid.",
+   "givens": {
+    "A1": 0.01,
+    "A2": 0.5,
+    "F1": 200
+   },
+   "answers": [
+    {
+     "name": "output force",
+     "unit": "N",
+     "formula": "F1*A2/A1",
+     "value": 10000.0
+    },
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "formula": "F1/A1",
+     "value": 20000.0
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "pistons"
+   ],
+   "diagram": "two pistons connected by fluid with force arrows"
+  },
+  {
+   "id": "u09-twist-torricelli",
+   "unit": 9,
+   "role": "twist",
+   "text": "Water stands 2.5 m deep in an open tank. A small hole of area 2.0 cm² is opened at the bottom. Find the speed of the water leaving the hole and the volume flow rate.",
+   "givens": {
+    "h": 2.5,
+    "A": 0.0002
+   },
+   "answers": [
+    {
+     "name": "exit speed",
+     "unit": "m/s",
+     "formula": "sqrt(2*g*h)",
+     "value": 7.004
+    },
+    {
+     "name": "flow rate",
+     "unit": "m^3/s",
+     "formula": "A*sqrt(2*g*h)",
+     "value": 0.001401
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "water tank"
+   ],
+   "diagram": "open tank with a jet leaving a hole at the bottom"
+  },
+  {
+   "id": "u10-routine-ideal-gas",
+   "unit": 10,
+   "role": "routine",
+   "text": "A rigid 0.020 m³ container holds 1.5 mol of an ideal gas at 290 K. Find its pressure, and the pressure after it is heated to 390 K.",
+   "givens": {
+    "V": 0.02,
+    "n": 1.5,
+    "T1": 290,
+    "T2": 390
+   },
+   "answers": [
+    {
+     "name": "initial pressure",
+     "unit": "Pa",
+     "formula": "n*R_gas*T1/V",
+     "value": 180800.0
+    },
+    {
+     "name": "final pressure",
+     "unit": "Pa",
+     "formula": "n*R_gas*T2/V",
+     "value": 243200.0
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "container"
+   ],
+   "diagram": "gas container with a pressure gauge before and after heating"
+  },
+  {
+   "id": "u10-twist-isobaric",
+   "unit": 10,
+   "role": "twist",
+   "text": "Two moles of a monatomic ideal gas expand at a constant pressure of 150 kPa from 0.020 m³ to 0.035 m³. Find the work done by the gas and the heat added.",
+   "givens": {
+    "n": 2,
+    "P": 150000.0,
+    "V1": 0.02,
+    "V2": 0.035
+   },
+   "answers": [
+    {
+     "name": "work",
+     "unit": "J",
+     "formula": "P*(V2-V1)",
+     "value": 2250.0
+    },
+    {
+     "name": "heat added",
+     "unit": "J",
+     "formula": "2.5*P*(V2-V1)",
+     "value": 5625.0
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "PV plot"
+   ],
+   "diagram": "PV diagram with a horizontal isobaric expansion"
+  },
+  {
+   "id": "u11-routine-field-point",
+   "unit": 11,
+   "role": "routine",
+   "text": "A +6.0 nC point charge is in vacuum. Find the magnitude of the electric field 0.20 m away and the force on a +2.0 nC charge placed there.",
+   "givens": {
+    "q": 6e-09,
+    "r": 0.2,
+    "q2": 2e-09
+   },
+   "answers": [
+    {
+     "name": "field",
+     "unit": "N/C",
+     "formula": "k_e*q/r**2",
+     "value": 1348.0
+    },
+    {
+     "name": "force",
+     "unit": "N",
+     "formula": "k_e*q*q2/r**2",
+     "value": 2.696e-06
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "field vectors"
+   ],
+   "diagram": "point charge with a field arrow at a nearby point"
+  },
+  {
+   "id": "u11-twist-equilibrium-charge",
+   "unit": 11,
+   "role": "twist",
+   "text": "A +4.0 µC charge and a +1.0 µC charge are fixed 0.60 m apart. Find how far from the +4.0 µC charge, on the line between them, a third charge would feel no net force, and the field of the +4.0 µC charge at that point.",
+   "givens": {
+    "q1": 4e-06,
+    "q2": 1e-06,
+    "d": 0.6
+   },
+   "answers": [
+    {
+     "name": "distance from larger charge",
+     "unit": "m",
+     "formula": "d*sqrt(q1)/(sqrt(q1)+sqrt(q2))",
+     "value": 0.4
+    },
+    {
+     "name": "field of larger charge there",
+     "unit": "N/C",
+     "formula": "k_e*q1/(d*sqrt(q1)/(sqrt(q1)+sqrt(q2)))**2",
+     "value": 224700.0
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "charge symbols"
+   ],
+   "diagram": "two charges on a line with the balance point marked"
+  },
+  {
+   "id": "u12-routine-parallel-pair",
+   "unit": 12,
+   "role": "routine",
+   "text": "A 4.0 µF and a 6.0 µF capacitor are connected in parallel across a 12 V battery. Find the equivalent capacitance and the total charge stored.",
+   "givens": {
+    "C1": 4e-06,
+    "C2": 6e-06,
+    "V": 12
+   },
+   "answers": [
+    {
+     "name": "equivalent capacitance",
+     "unit": "F",
+     "formula": "C1+C2",
+     "value": 1e-05
+    },
+    {
+     "name": "total charge",
+     "unit": "C",
+     "formula": "(C1+C2)*V",
+     "value": 0.00012
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "capacitor",
+    "battery"
+   ],
+   "diagram": "two capacitors in parallel with a battery"
+  },
+  {
+   "id": "u12-twist-series-energy",
+   "unit": 12,
+   "role": "twist",
+   "text": "A 3.0 µF and a 6.0 µF capacitor are connected in series across a 9.0 V battery. Find the charge on each capacitor and the total energy stored.",
+   "givens": {
+    "C1": 3e-06,
+    "C2": 6e-06,
+    "V": 9.0
+   },
+   "answers": [
+    {
+     "name": "charge",
+     "unit": "C",
+     "formula": "C1*C2/(C1+C2)*V",
+     "value": 1.8e-05
+    },
+    {
+     "name": "total energy",
+     "unit": "J",
+     "formula": "0.5*C1*C2/(C1+C2)*V**2",
+     "value": 8.1e-05
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "capacitor",
+    "battery"
+   ],
+   "diagram": "two capacitors in series with a battery"
+  },
+  {
+   "id": "u13-routine-parallel-resistors",
+   "unit": 13,
+   "role": "routine",
+   "text": "A 6.0 V battery is connected across a 3.0 Ω resistor and a 6.0 Ω resistor in parallel. Find the equivalent resistance and the current drawn from the battery.",
+   "givens": {
+    "V": 6.0,
+    "R1": 3.0,
+    "R2": 6.0
+   },
+   "answers": [
+    {
+     "name": "equivalent resistance",
+     "unit": "ohm",
+     "formula": "R1*R2/(R1+R2)",
+     "value": 2.0
+    },
+    {
+     "name": "battery current",
+     "unit": "A",
+     "formula": "V*(R1+R2)/(R1*R2)",
+     "value": 3.0
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "resistor",
+    "battery"
+   ],
+   "diagram": "two resistors in parallel across a battery"
+  },
+  {
+   "id": "u13-twist-internal-resistance",
+   "unit": 13,
+   "role": "twist",
+   "text": "A battery with an emf of 12 V and an internal resistance of 0.50 Ω drives a 5.5 Ω external resistor. Find the current and the terminal voltage of the battery.",
+   "givens": {
+    "E": 12,
+    "r": 0.5,
+    "R": 5.5
+   },
+   "answers": [
+    {
+     "name": "current",
+     "unit": "A",
+     "formula": "E/(R+r)",
+     "value": 2.0
+    },
+    {
+     "name": "terminal voltage",
+     "unit": "V",
+     "formula": "E*R/(R+r)",
+     "value": 11.0
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "resistor",
+    "battery"
+   ],
+   "diagram": "battery with internal resistance and an external resistor"
+  },
+  {
+   "id": "u14-routine-wire-field",
+   "unit": 14,
+   "role": "routine",
+   "text": "A long straight wire carries a current of 15 A. Find the magnitude of the magnetic field 0.050 m from the wire, and the force per metre on a parallel wire there carrying 10 A.",
+   "givens": {
+    "I1": 15,
+    "r": 0.05,
+    "I2": 10
+   },
+   "answers": [
+    {
+     "name": "field",
+     "unit": "T",
+     "formula": "mu0*I1/(2*pi*r)",
+     "value": 6e-05
+    },
+    {
+     "name": "force per metre",
+     "unit": "N/m",
+     "formula": "mu0*I1*I2/(2*pi*r)",
+     "value": 0.0006
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "out-of-page symbols"
+   ],
+   "diagram": "two parallel wires with field circles and force arrows"
+  },
+  {
+   "id": "u14-twist-electron-circle",
+   "unit": 14,
+   "role": "twist",
+   "text": "An electron moves at 2.0 × 10^6 m/s perpendicular to a uniform 0.010 T magnetic field. Find the radius of its circular path and its period.",
+   "givens": {
+    "v": 2000000.0,
+    "B": 0.01
+   },
+   "answers": [
+    {
+     "name": "radius",
+     "unit": "m",
+     "formula": "m_e*v/(e*B)",
+     "value": 0.001137
+    },
+    {
+     "name": "period",
+     "unit": "s",
+     "formula": "2*pi*m_e/(e*B)",
+     "value": 3.573e-09
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "out-of-page symbols",
+    "orbit path"
+   ],
+   "diagram": "electron on a circle in a field drawn as dots"
+  },
+  {
+   "id": "u15-routine-coil-emf",
+   "unit": 15,
+   "role": "routine",
+   "text": "A coil of 200 turns, each of area 0.010 m², sits in a magnetic field perpendicular to its plane that rises uniformly from 0 to 0.40 T in 0.20 s. Find the induced emf and the current if the coil resistance is 8.0 Ω.",
+   "givens": {
+    "N": 200,
+    "A": 0.01,
+    "B": 0.4,
+    "t": 0.2,
+    "R": 8.0
+   },
+   "answers": [
+    {
+     "name": "emf",
+     "unit": "V",
+     "formula": "N*A*B/t",
+     "value": 4.0
+    },
+    {
+     "name": "current",
+     "unit": "A",
+     "formula": "N*A*B/t/R",
+     "value": 0.5
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "coil",
+    "field symbols"
+   ],
+   "diagram": "coil in a perpendicular field with an induced current arrow"
+  },
+  {
+   "id": "u15-twist-rod-force",
+   "unit": 15,
+   "role": "twist",
+   "text": "A 0.40 m conducting rod moves at 5.0 m/s on rails through a 0.60 T field perpendicular to the rails, and the circuit has a resistance of 2.0 Ω. Find the current and the force needed to keep the rod moving at constant speed.",
+   "givens": {
+    "L": 0.4,
+    "v": 5.0,
+    "B": 0.6,
+    "R": 2.0
+   },
+   "answers": [
+    {
+     "name": "current",
+     "unit": "A",
+     "formula": "B*L*v/R",
+     "value": 0.6
+    },
+    {
+     "name": "force",
+     "unit": "N",
+     "formula": "B**2*L**2*v/R",
+     "value": 0.144
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "rails",
+    "field symbols"
+   ],
+   "diagram": "rod sliding on rails in a field with current and force arrows"
+  },
+  {
+   "id": "u16-routine-capacitive-reactance",
+   "unit": 16,
+   "role": "routine",
+   "text": "A 20 µF capacitor is connected to a 120 V (rms), 50 Hz supply. Find its reactance and the rms current.",
+   "givens": {
+    "C": 2e-05,
+    "V": 120,
+    "f": 50
+   },
+   "answers": [
+    {
+     "name": "reactance",
+     "unit": "ohm",
+     "formula": "1/(2*pi*f*C)",
+     "value": 159.2
+    },
+    {
+     "name": "rms current",
+     "unit": "A",
+     "formula": "V*2*pi*f*C",
+     "value": 0.754
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "ac source",
+    "capacitor"
+   ],
+   "diagram": "capacitor across an AC source"
+  },
+  {
+   "id": "u16-twist-rl-impedance",
+   "unit": 16,
+   "role": "twist",
+   "text": "A 40 Ω resistor and a 0.10 H inductor are in series with a 100 V (rms), 60 Hz supply. Find the impedance and the phase angle between voltage and current in degrees.",
+   "givens": {
+    "R": 40,
+    "L": 0.1,
+    "V": 100,
+    "f": 60
+   },
+   "answers": [
+    {
+     "name": "impedance",
+     "unit": "ohm",
+     "formula": "sqrt(R**2+(2*pi*f*L)**2)",
+     "value": 54.97
+    },
+    {
+     "name": "phase angle",
+     "unit": "deg",
+     "formula": "deg(atan(2*pi*f*L/R))",
+     "value": 43.3
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "ac source",
+    "inductor",
+    "resistor"
+   ],
+   "diagram": "series RL circuit with a phasor triangle"
+  },
+  {
+   "id": "u17-routine-microwave",
+   "unit": 17,
+   "role": "routine",
+   "text": "A microwave oven operates at 2.45 GHz. Find the wavelength of the microwaves and the energy of one photon in joules.",
+   "givens": {
+    "f": 2450000000.0
+   },
+   "answers": [
+    {
+     "name": "wavelength",
+     "unit": "m",
+     "formula": "c/f",
+     "value": 0.1224
+    },
+    {
+     "name": "photon energy",
+     "unit": "J",
+     "formula": "h*f",
+     "value": 1.623e-24
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "wave curve"
+   ],
+   "diagram": "electromagnetic wave with wavelength marked"
+  },
+  {
+   "id": "u17-twist-two-polarizers",
+   "unit": 17,
+   "role": "twist",
+   "text": "Unpolarized light of intensity 80 W/m² passes through two polarizers whose transmission axes are 60° apart. Find the intensity after the first polarizer and after the second.",
+   "givens": {
+    "I0": 80,
+    "theta": 60
+   },
+   "answers": [
+    {
+     "name": "after first",
+     "unit": "W/m^2",
+     "formula": "I0/2",
+     "value": 40.0
+    },
+    {
+     "name": "after second",
+     "unit": "W/m^2",
+     "formula": "I0/2*cos(rad(theta))**2",
+     "value": 10.0
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "polarizer symbols"
+   ],
+   "diagram": "light passing two polarizers with axes marked"
+  },
+  {
+   "id": "u18-routine-diverging-lens",
+   "unit": 18,
+   "role": "routine",
+   "text": "An object is placed 30 cm in front of a thin diverging lens of focal length −15 cm. Find the image distance and the magnification.",
+   "givens": {
+    "d_o": 30,
+    "f": -15
+   },
+   "answers": [
+    {
+     "name": "image distance",
+     "unit": "cm",
+     "formula": "1/(1/f-1/d_o)",
+     "value": -10.0
+    },
+    {
+     "name": "magnification",
+     "unit": "",
+     "formula": "-(1/(1/f-1/d_o))/d_o",
+     "value": 0.3333
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "lens",
+    "rays"
+   ],
+   "diagram": "diverging lens with an object and a virtual image"
+  },
+  {
+   "id": "u18-twist-snell",
+   "unit": 18,
+   "role": "twist",
+   "text": "Light passes from air into water (refractive index 1.33) at an angle of incidence of 50°. Find the angle of refraction and the speed of light in the water.",
+   "givens": {
+    "n": 1.33,
+    "theta": 50
+   },
+   "answers": [
+    {
+     "name": "refraction angle",
+     "unit": "deg",
+     "formula": "deg(asin(sin(rad(theta))/n))",
+     "value": 35.17
+    },
+    {
+     "name": "speed in water",
+     "unit": "m/s",
+     "formula": "c/n",
+     "value": 225400000.0
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "rays",
+    "interface"
+   ],
+   "diagram": "ray bending at an air-water interface"
+  },
+  {
+   "id": "u19-routine-grating",
+   "unit": 19,
+   "role": "routine",
+   "text": "Light of wavelength 550 nm falls on a diffraction grating with 500 lines per millimetre. Find the line spacing and the angle of the first-order maximum.",
+   "givens": {
+    "lam": 5.5e-07,
+    "N": 500000.0
+   },
+   "answers": [
+    {
+     "name": "line spacing",
+     "unit": "m",
+     "formula": "1/N",
+     "value": 2e-06
+    },
+    {
+     "name": "first-order angle",
+     "unit": "deg",
+     "formula": "deg(asin(lam*N))",
+     "value": 15.96
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "grating",
+    "rays"
+   ],
+   "diagram": "grating with diffracted first-order beams"
+  },
+  {
+   "id": "u19-twist-fringe-change",
+   "unit": 19,
+   "role": "twist",
+   "text": "Two slits 0.25 mm apart are lit by 640 nm light, and the screen is 1.5 m away. Find the fringe spacing, and the fringe spacing if the light is changed to 480 nm.",
+   "givens": {
+    "d": 0.00025,
+    "lam1": 6.4e-07,
+    "lam2": 4.8e-07,
+    "L": 1.5
+   },
+   "answers": [
+    {
+     "name": "fringe spacing at 640 nm",
+     "unit": "m",
+     "formula": "lam1*L/d",
+     "value": 0.00384
+    },
+    {
+     "name": "fringe spacing at 480 nm",
+     "unit": "m",
+     "formula": "lam2*L/d",
+     "value": 0.00288
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "intensity curve"
+   ],
+   "diagram": "double slit with fringe pattern on a screen"
+  },
+  {
+   "id": "u20-routine-photon-energy",
+   "unit": 20,
+   "role": "routine",
+   "text": "A laser emits light of wavelength 532 nm. Find the energy of one photon in electronvolts and its momentum.",
+   "givens": {
+    "lam": 532
+   },
+   "answers": [
+    {
+     "name": "photon energy",
+     "unit": "eV",
+     "formula": "hc_eV_nm/lam",
+     "value": 2.331
+    },
+    {
+     "name": "photon momentum",
+     "unit": "kg m/s",
+     "formula": "h/(lam*1e-9)",
+     "value": 1.245e-27
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "wave packet"
+   ],
+   "diagram": "photon with wavelength label"
+  },
+  {
+   "id": "u20-twist-half-life",
+   "unit": 20,
+   "role": "twist",
+   "text": "A radioactive sample has a half-life of 8.0 days and initially contains 1.0 × 10^20 nuclei. Find the decay constant per day and the number of nuclei left after 20 days.",
+   "givens": {
+    "T": 8.0,
+    "N0": 1e+20,
+    "t": 20
+   },
+   "answers": [
+    {
+     "name": "decay constant",
+     "unit": "1/day",
+     "formula": "log(2)/T",
+     "value": 0.08664
+    },
+    {
+     "name": "nuclei remaining",
+     "unit": "",
+     "formula": "N0*exp(-log(2)/T*t)",
+     "value": 1.768e+19
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "decay curve"
+   ],
+   "diagram": "exponential decay curve with the half-life marked"
+  }
+ ]
+}

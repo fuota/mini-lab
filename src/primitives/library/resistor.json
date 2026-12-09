@@ -1,0 +1,24 @@
+{
+  "name": "resistor",
+  "description": "A resistor drawn as a zigzag between two points, with an optional label",
+  "args": [
+    {
+      "name": "start",
+      "type": "vec",
+      "description": "start point of resistor"
+    },
+    {
+      "name": "end",
+      "type": "vec",
+      "description": "end point of resistor"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "label to display near the resistor",
+      "default": ""
+    }
+  ],
+  "anchorsSrc": "(args) => ({ start: {x: args.start.x, y: args.start.y}, end: {x: args.end.x, y: args.end.y} })",
+  "expandSrc": "(args) => { const start = args.start; const end = args.end; const label = args.label; const dx = end.x - start.x; const dy = end.y - start.y; const dist = Math.hypot(dx, dy); const ux = dist > 1e-9 ? dx / dist : 0; const uy = dist > 1e-9 ? dy / dist : 0; const perpX = -uy; const perpY = ux; const numZig = 6; const amplitude = Math.min(dist * 0.2, 3); const points = []; for (let i = 0; i <= numZig; i++) { const t = i / numZig; const sign = (i % 2 === 0) ? 1 : -1; const offset = (i === 0 || i === numZig) ? 0 : sign * amplitude; points.push({ x: start.x + t * dx + offset * perpX, y: start.y + t * dy + offset * perpY }); } const cmds = [{ kind: 'polyline', points: points, id: 'resistor-zigzag' }]; if (label && label.length > 0) { const midX = start.x + dx/2 + perpX * (amplitude+2); const midY = start.y + dy/2 + perpY * (amplitude+2); cmds.push({ kind: 'text', at: {x: midX, y: midY}, content: label }); } return cmds; }"
+}

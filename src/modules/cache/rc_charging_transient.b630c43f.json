@@ -1,0 +1,368 @@
+{
+  "key": "rc_charging_transient|C,R,emf,frac90,t_obs|dynamic",
+  "module": {
+    "kind": "rc_charging_transient",
+    "params": [
+      {
+        "name": "emf",
+        "label": "Battery voltage",
+        "min": 1,
+        "max": 90,
+        "default": 9,
+        "step": 1,
+        "unit": "V"
+      },
+      {
+        "name": "C",
+        "label": "Capacitance",
+        "min": 10,
+        "max": 1000,
+        "default": 100,
+        "step": 10,
+        "unit": "µF"
+      },
+      {
+        "name": "R",
+        "label": "Resistance",
+        "min": 1000,
+        "max": 100000,
+        "default": 10000,
+        "step": 1000,
+        "unit": "Ω"
+      },
+      {
+        "name": "t_obs",
+        "label": "Observation time",
+        "min": 0,
+        "max": 20,
+        "default": 2,
+        "step": 0.5,
+        "unit": "s"
+      },
+      {
+        "name": "frac90",
+        "label": "Target fraction of battery voltage",
+        "min": 0.1,
+        "max": 0.99,
+        "default": 0.9,
+        "step": 0.05,
+        "unit": ""
+      }
+    ],
+    "solveSrc": "(p) => {\n  const emf = p.emf;\n  const C = p.C * 1e-6;\n  const R = p.R;\n  const tau = R * C;\n  const I0 = emf / R;\n  const vC_t = emf * (1 - Math.exp(-p.t_obs / tau));\n  const t_target = -tau * Math.log(1 - p.frac90);\n  const i_t = I0 * Math.exp(-p.t_obs / tau);\n  const q_t = C * vC_t;\n  const emf_value = emf;\n  const R_value = R / 1000;\n  const C_value = p.C;\n  const tau_value = tau;\n  const vC_max = emf;\n  return { tau, I0, vC_t, t_target, emf_value, R_value, C_value, tau_value, i_t, vC_max, q_t };\n}",
+    "renderSrc": "(p, derived, view, state) => {\n  const f = (x) => Number(x).toFixed(2);\n  const cmds = [];\n  const hasState = state && typeof state.vC === 'number';\n  const vFrac = hasState ? state.vC / derived.vC_max : 0;\n  const iFrac = derived.I0 > 0 ? (hasState ? state.i / derived.I0 : 1) : 0;\n  const cf = (x) => Math.max(0, Math.min(1, x));\n  const frac = cf(vFrac);\n  const ifr = cf(iFrac);\n  // --- circuit loop (scene / components) ---\n  const batCenter = { x: 20, y: 30 };\n  const resStart = { x: 20, y: 70 };\n  const resEnd = { x: 70, y: 70 };\n  const capCenter = { x: 70, y: 30 };\n  // battery on left vertical wire\n  cmds.push({ kind: 'use', primitive: 'dc_source', args: { center: batCenter, radius: 6 }, id: 'bat' });\n  cmds.push({ kind: 'text', at: { x: 8, y: 44 }, content: f(derived.emf_value) + ' V' });\n  // top wire through resistor\n  cmds.push({ kind: 'use', primitive: 'resistor', args: { start: { x: 35, y: 70 }, end: { x: 55, y: 70 }, label: '' }, id: 'res' });\n  cmds.push({ kind: 'text', at: { x: 45, y: 82 }, content: f(derived.R_value) + ' kΩ' });\n  // right vertical wire to capacitor\n  cmds.push({ kind: 'line', from: { x: 20, y: 70 }, to: { x: 35, y: 70 } });\n  cmds.push({ kind: 'line', from: { x: 55, y: 70 }, to: { x: 70, y: 70 } });\n  cmds.push({ kind: 'line', from: { x: 20, y: 70 }, to: { x: 20, y: 36 } });\n  cmds.push({ kind: 'line', from: { x: 20, y: 24 }, to: { x: 20, y: 10 } });\n  cmds.push({ kind: 'line', from: { x: 20, y: 10 }, to: { x: 70, y: 10 } });\n  cmds.push({ kind: 'line', from: { x: 70, y: 10 }, to: { x: 70, y: 26 } });\n  cmds.push({ kind: 'line', from: { x: 70, y: 34 }, to: { x: 70, y: 70 } });\n  // capacitor in bottom right\n  cmds.push({ kind: 'use', primitive: 'capacitor', args: { center: capCenter, width: 10, gap: 4 }, id: 'cap' });\n  cmds.push({ kind: 'text', at: { x: 82, y: 30 }, content: f(derived.C_value) + ' µF' });\n  // charging bar for capacitor (visual charge level)\n  cmds.push({ kind: 'rect', center: { x: 70 + 0, y: 46 }, w: 2, h: 0.1, rotation: 0, id: 'dummy_rect_fixed' });\n  // charge indicator: a filled bar inside the capacitor whose width tracks vC\n  const barW = 0.5 + 10 * frac;\n  cmds.push({ kind: 'rect', center: { x: 40, y: 46 }, w: barW, h: 3, rotation: 0, id: 'charge_bar' });\n  // current indicator: moving dot along top wire from resistor to cap top\n  const ix = 35 + 20 * ifr;\n  cmds.push({ kind: 'circle', center: { x: 55 - 20 * (1 - ifr) * 0 + 0, y: 70 }, r: 0.8, id: 'cur_dot_ref' });\n  cmds.push({ kind: 'circle', center: { x: 37 + 16 * ifr, y: 70 }, r: 1.2, id: 'cur_dot' });\n  // labels for time constant\n  cmds.push({ kind: 'text', at: { x: 50, y: 20 }, content: 'τ = ' + f(derived.tau_value) + ' s' });\n  return cmds;\n}",
+    "formulasSrc": "(p, derived) => {\n  const f = (x) => Number(x).toFixed(2);\n  return [\n    { stepId: 'circuit', latex: '\\\\text{EMF} = ' + f(derived.emf_value) + '\\\\,\\\\text{V},\\\\; R = ' + f(derived.R_value) + '\\\\,\\\\text{k}\\\\Omega,\\\\; C = ' + f(derived.C_value) + '\\\\,\\\\mu\\\\text{F}', forces: [] },\n    { stepId: 'time-constant', latex: '\\\\tau = R\\\\,C = ' + f(derived.tau_value) + '\\\\,\\\\text{s}', forces: [] },\n    { stepId: 'initial-current', latex: 'I_0 = \\\\frac{\\\\text{EMF}}{R} = ' + f(derived.I0) + '\\\\,\\\\text{A}', forces: [] },\n    { stepId: 'voltage-at-time', latex: 'v_C(t) = \\\\text{EMF}\\\\,\\\\left(1 - e^{-t/\\\\tau}\\\\right) = ' + f(derived.vC_t) + '\\\\,\\\\text{V}', forces: [] },\n    { stepId: 'time-for-fraction', latex: 't = -\\\\tau\\\\,\\\\ln\\\\!\\\\left(1 - ' + f(p.frac90) + '\\\\right) = ' + f(derived.t_target) + '\\\\,\\\\text{s}', forces: [] }\n  ];\n}",
+    "simulateSrc": "(p, derived, opts) => {\n  const emf = p.emf;\n  const C = p.C * 1e-6;\n  const R = p.R;\n  const tau = derived.tau;\n  const I0 = derived.I0;\n  const duration = Math.min(5 * tau, 20);\n  const maxRate = 1 / tau;\n  const dtBase = 0.05 / maxRate;\n  const dt = opts && opts.dt ? opts.dt : Math.min(dtBase, 0.05);\n  const n = Math.min(Math.round(duration / dt) + 1, 20000);\n  const t = [];\n  const vC = [];\n  const i = [];\n  const q = [];\n  for (let k = 0; k < n; k++) {\n    const tk = k * dt;\n    t.push(tk);\n    const v = emf * (1 - Math.exp(-tk / tau));\n    const ik = I0 * Math.exp(-tk / tau);\n    vC.push(v);\n    i.push(ik);\n    q.push(C * v);\n  }\n  return {\n    moves: true,\n    duration: duration,\n    dt: dt,\n    signals: { t, vC, i, q },\n    note: 'Showing charging over approximately ' + (duration / tau).toFixed(1) + ' time constants; the capacitor voltage approaches ' + emf.toFixed(2) + ' V.'\n  };\n}",
+    "steps": [
+      {
+        "id": "circuit",
+        "goal": "Identify the series RC charging circuit and the given values EMF, R and C",
+        "view": "scene",
+        "depends_on": []
+      },
+      {
+        "id": "time-constant",
+        "goal": "Compute the time constant τ = R·C",
+        "view": "components",
+        "depends_on": [
+          "circuit",
+          "C",
+          "R"
+        ]
+      },
+      {
+        "id": "initial-current",
+        "goal": "Find the initial current I0 = EMF/R, since the empty capacitor acts as a short at t = 0",
+        "view": "components",
+        "depends_on": [
+          "circuit",
+          "emf",
+          "R"
+        ]
+      },
+      {
+        "id": "voltage-at-time",
+        "goal": "Use vC(t) = EMF(1 − e^(−t/τ)) to find the capacitor voltage at the observation time",
+        "view": "scene",
+        "depends_on": [
+          "time-constant",
+          "voltage-at-time",
+          "emf",
+          "t_obs"
+        ]
+      },
+      {
+        "id": "time-for-fraction",
+        "goal": "Solve vC = frac90·EMF for t to find the time to reach that fraction of the battery voltage",
+        "view": "scene",
+        "depends_on": [
+          "time-constant",
+          "time-for-fraction",
+          "frac90"
+        ]
+      }
+    ],
+    "quantities": [
+      {
+        "id": "emf_label",
+        "label": "Battery voltage",
+        "derivedKey": "emf_value",
+        "kind": "scalar",
+        "unit": "V"
+      },
+      {
+        "id": "R_label",
+        "label": "Resistance",
+        "derivedKey": "R_value",
+        "kind": "scalar",
+        "unit": "kΩ"
+      },
+      {
+        "id": "C_label",
+        "label": "Capacitance",
+        "derivedKey": "C_value",
+        "kind": "scalar",
+        "unit": "µF"
+      },
+      {
+        "id": "tau_label",
+        "label": "Time constant",
+        "derivedKey": "tau_value",
+        "kind": "scalar",
+        "unit": "s"
+      }
+    ],
+    "primitives": [
+      "dc_source",
+      "resistor",
+      "capacitor"
+    ],
+    "freeBody": "point",
+    "checks": {
+      "testCases": [
+        {
+          "name": "time constant default",
+          "params": {},
+          "expect": {
+            "tau": "p.R * p.C * 1e-6"
+          }
+        },
+        {
+          "name": "initial current default",
+          "params": {},
+          "expect": {
+            "I0": "p.emf / p.R"
+          }
+        },
+        {
+          "name": "capacitor voltage at 2 s default",
+          "params": {},
+          "expect": {
+            "vC_t": "p.emf * (1 - Math.exp(-p.t_obs / (p.R * p.C * 1e-6)))"
+          }
+        },
+        {
+          "name": "time to 90 percent default",
+          "params": {},
+          "expect": {
+            "t_target": "p.R * p.C * 1e-6 * Math.log(1 / (1 - p.frac90))"
+          }
+        },
+        {
+          "name": "current at observation time",
+          "params": {},
+          "expect": {
+            "i_t": "(p.emf / p.R) * Math.exp(-p.t_obs / (p.R * p.C * 1e-6))"
+          }
+        },
+        {
+          "name": "charge at observation time",
+          "params": {},
+          "expect": {
+            "q_t": "p.C * 1e-6 * p.emf * (1 - Math.exp(-p.t_obs / (p.R * p.C * 1e-6)))"
+          }
+        },
+        {
+          "name": "final capacitor voltage",
+          "params": {},
+          "expect": {
+            "vC_max": "p.emf"
+          }
+        },
+        {
+          "name": "tau label equals tau",
+          "params": {},
+          "expect": {
+            "tau_value": "p.R * p.C * 1e-6"
+          }
+        },
+        {
+          "name": "R label in kOhm",
+          "params": {},
+          "expect": {
+            "R_value": "p.R / 1000"
+          }
+        },
+        {
+          "name": "C label in microfarad",
+          "params": {},
+          "expect": {
+            "C_value": "p.C"
+          }
+        },
+        {
+          "name": "emf label",
+          "params": {},
+          "expect": {
+            "emf_value": "p.emf"
+          }
+        },
+        {
+          "name": "alternate params tau",
+          "params": {
+            "emf": 12,
+            "C": 220,
+            "R": 4700,
+            "t_obs": 1
+          },
+          "expect": {
+            "tau": "p.R * p.C * 1e-6"
+          }
+        },
+        {
+          "name": "alternate params voltage",
+          "params": {
+            "emf": 12,
+            "C": 220,
+            "R": 4700,
+            "t_obs": 1
+          },
+          "expect": {
+            "vC_t": "p.emf * (1 - Math.exp(-p.t_obs / (p.R * p.C * 1e-6)))"
+          }
+        }
+      ],
+      "limitingCases": [
+        {
+          "name": "zero time gives zero voltage",
+          "params": {
+            "t_obs": 0
+          },
+          "expect": {
+            "vC_t": 0
+          }
+        },
+        {
+          "name": "zero time gives initial current",
+          "params": {
+            "t_obs": 0
+          },
+          "expect": {
+            "i_t": "p.emf / p.R"
+          }
+        },
+        {
+          "name": "target fraction 0.5 gives ln2 times tau",
+          "params": {
+            "frac90": 0.5
+          },
+          "expect": {
+            "t_target": "p.R * p.C * 1e-6 * Math.log(2)"
+          }
+        }
+      ],
+      "initialConditions": [
+        {
+          "name": "capacitor starts empty",
+          "params": {},
+          "signals": {
+            "vC": 0,
+            "q": 0,
+            "i": "p.emf / p.R"
+          }
+        }
+      ],
+      "derivatives": [],
+      "proportionalities": [
+        {
+          "name": "tau proportional to R",
+          "param": "R",
+          "key": "tau",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "tau proportional to C",
+          "param": "C",
+          "key": "tau",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "I0 inversely proportional to R",
+          "param": "R",
+          "key": "I0",
+          "exponent": -1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "I0 proportional to emf",
+          "param": "emf",
+          "key": "I0",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        }
+      ],
+      "directions": [],
+      "analytic": [
+        {
+          "name": "capacitor voltage exponential charging",
+          "signal": "vC",
+          "src": "(p, d, times) => times.map(t => p.emf * (1 - Math.exp(-t / (p.R * p.C * 1e-6))))",
+          "tol": 0.000001
+        },
+        {
+          "name": "current exponential decay",
+          "signal": "i",
+          "src": "(p, d, times) => times.map(t => (p.emf / p.R) * Math.exp(-t / (p.R * p.C * 1e-6)))",
+          "tol": 0.000001
+        },
+        {
+          "name": "charge exponential charging",
+          "signal": "q",
+          "src": "(p, d, times) => times.map(t => p.C * 1e-6 * p.emf * (1 - Math.exp(-t / (p.R * p.C * 1e-6))))",
+          "tol": 0.000001
+        }
+      ],
+      "invariants": [
+        {
+          "name": "KVL around series loop",
+          "description": "emf = vR + vC with vR = i R",
+          "src": "(p, d, traj) => { let w = 0; const v = traj.signals.vC, i = traj.signals.i; for (let k = 0; k < v.length; k++) { const r = i[k] * p.R + v[k] - p.emf; w = Math.max(w, Math.abs(r)); } return w; }",
+          "tol": 0.001
+        },
+        {
+          "name": "capacitor charge voltage relation",
+          "description": "q = C vC",
+          "src": "(p, d, traj) => { let w = 0; const v = traj.signals.vC, q = traj.signals.q; for (let k = 0; k < v.length; k++) { const r = q[k] - p.C * 1e-6 * v[k]; w = Math.max(w, Math.abs(r)); } return w; }",
+          "tol": 1e-9
+        }
+      ]
+    }
+  },
+  "primitiveDefs": [],
+  "provenance": {
+    "problem": "A 9 V battery charges an initially empty 100 µF capacitor through a 10 kΩ resistor. Find the time constant, the initial current, the capacitor voltage after 2 s, and the time for the capacitor to reach 90% of the battery voltage.",
+    "storedAt": "2026-12-09T07:13:44.785Z",
+    "attemptsToValid": 2,
+    "promptHash": "3dc57da8"
+  }
+}

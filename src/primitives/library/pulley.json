@@ -1,0 +1,23 @@
+{
+  "name": "pulley",
+  "description": "A circle representing a frictionless pulley, with a small center dot for the axle.",
+  "args": [
+    {
+      "name": "center",
+      "type": "vec",
+      "description": "Center of the pulley",
+      "default": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "name": "radius",
+      "type": "number",
+      "description": "Radius of the pulley",
+      "default": 5
+    }
+  ],
+  "anchorsSrc": "(args) => ({ center: { x: args.center.x, y: args.center.y } })",
+  "expandSrc": "(args) => { const r = Math.max(args.radius, 0.1); return [ { kind: 'circle', center: { x: args.center.x, y: args.center.y }, r: r, id: 'pulley-circle' }, { kind: 'circle', center: { x: args.center.x, y: args.center.y }, r: Math.min(r * 0.1, 0.5), id: 'pulley-axle' } ]; }"
+}

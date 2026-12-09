@@ -1,0 +1,286 @@
+{
+  "key": "string_harmonic_wave|L,f3,n|static",
+  "module": {
+    "kind": "string_harmonic_wave",
+    "params": [
+      {
+        "name": "L",
+        "label": "String length",
+        "min": 0.2,
+        "max": 20,
+        "default": 2,
+        "step": 0.1,
+        "unit": "m"
+      },
+      {
+        "name": "f3",
+        "label": "Third-harmonic frequency",
+        "min": 6,
+        "max": 600,
+        "default": 60,
+        "step": 1,
+        "unit": "Hz"
+      },
+      {
+        "name": "n",
+        "label": "Harmonic number",
+        "min": 1,
+        "max": 9,
+        "default": 3,
+        "step": 1,
+        "unit": ""
+      }
+    ],
+    "solveSrc": "(p) => { const n = Math.round(p.n); const L = p.L; const f = p.f3; const lambda = 2 * L / n; return { length_value: L, harmonic_number: n, frequency: f, wavelength: lambda, wave_speed: f * lambda, fundamental_frequency: f / n, antinode_count: n, node_count: n + 1 }; }",
+    "renderSrc": "(p, derived, view, state) => { const cmds = []; const xLeft = 12, xRight = 88; const yAxis = 50; const amp = 14; const n = derived.harmonic_number; const L = derived.length_value; const lambda = derived.wavelength; const f = derived.frequency; const span = xRight - xLeft;\n\n  // fixed ends (posts)\n  cmds.push({ kind: 'polygon', points: [{ x: xLeft - 1, y: yAxis - 3 }, { x: xLeft - 5, y: yAxis - 7 }, { x: xLeft - 5, y: yAxis + 7 }, { x: xLeft - 1, y: yAxis + 3 }], fill: '#888', id: 'left_fixed_end' });\n  cmds.push({ kind: 'polygon', points: [{ x: xRight + 1, y: yAxis - 3 }, { x: xRight + 5, y: yAxis - 7 }, { x: xRight + 5, y: yAxis + 7 }, { x: xRight + 1, y: yAxis + 3 }], fill: '#888', id: 'right_fixed_end' });\n\n  // string axis\n  cmds.push({ kind: 'line', from: { x: xLeft, y: yAxis }, to: { x: xRight, y: yAxis } });\n\n  // standing wave envelope\n  const samples = 240; const pts = [];\n  for (let i = 0; i <= samples; i++) { const t = i / samples; const x = xLeft + t * span; const y = yAxis + amp * Math.sin(n * Math.PI * t); pts.push({ x, y }); }\n  cmds.push({ kind: 'polyline', points: pts, closed: false, id: 'standing_wave' });\n\n  // antinode dashed ticks (constant count: up to 9)\n  for (let i = 0; i < 9; i++) {\n    const active = i < n;\n    let x = 0, y1 = 0, y2 = 0;\n    if (active) { const t = (i + 0.5) / n; x = xLeft + t * span; y1 = yAxis; y2 = yAxis + amp; }\n    cmds.push({ kind: 'line', from: { x, y: y1 }, to: { x, y: y2 }, dashed: active });\n  }\n\n  // nodes (constant count: up to 10 dots)\n  for (let i = 0; i < 10; i++) {\n    const active = i <= n;\n    let x = 0;\n    if (active) { const t = i / n; x = xLeft + t * span; }\n    cmds.push({ kind: 'circle', center: { x, y: yAxis }, r: active ? 1.2 : 0, id: 'node_marker_' + i });\n  }\n\n  // length ruler below\n  cmds.push({ kind: 'line', from: { x: xLeft, y: yAxis - 12 }, to: { x: xRight, y: yAxis - 12 } });\n  cmds.push({ kind: 'text', at: { x: (xLeft + xRight) / 2, y: yAxis - 17 }, content: 'L = ' + L.toFixed(2) + ' m', id: 'length_ruler' });\n\n  // wavelength ruler: from first node to the node two nodes back if available, else to next node\n  const xWL = xLeft;\n  const farIndex = n >= 2 ? 2 : 1;\n  const xWR = xLeft + (farIndex / n) * span;\n  cmds.push({ kind: 'line', from: { x: xWL, y: yAxis + amp + 8 }, to: { x: xWR, y: yAxis + amp + 8 } });\n  cmds.push({ kind: 'text', at: { x: (xWL + xWR) / 2, y: yAxis + amp + 13 }, content: 'λ = ' + lambda.toFixed(2) + ' m', id: 'wavelength_ruler' });\n\n  // frequency label\n  cmds.push({ kind: 'text', at: { x: (xLeft + xRight) / 2, y: yAxis - amp - 8 }, content: 'f = ' + f.toFixed(2) + ' Hz', id: 'frequency_label' });\n\n  return cmds; }",
+    "formulasSrc": "(p, derived) => { const f = (x) => Number(x).toFixed(2); return [ { stepId: 'wavelength-from-nodes', latex: '\\\\lambda = \\\\frac{2L}{n} = \\\\frac{2(' + f(derived.length_value) + ')}{' + derived.harmonic_number + '} = ' + f(derived.wavelength) + '\\\\ \\\\text{m}', forces: [] }, { stepId: 'wave-speed', latex: 'v = f\\\\lambda = (' + f(derived.frequency) + ')(' + f(derived.wavelength) + ') = ' + f(derived.wave_speed) + '\\\\ \\\\text{m/s}', forces: [] }, { stepId: 'fundamental-frequency', latex: 'f_1 = \\\\frac{v}{2L} = \\\\frac{' + f(derived.wave_speed) + '}{2(' + f(derived.length_value) + ')} = ' + f(derived.fundamental_frequency) + '\\\\ \\\\text{Hz}', forces: [] } ]; }",
+    "steps": [
+      {
+        "id": "scene-setup",
+        "goal": "Draw the string fixed at both ends in its third-harmonic standing wave, marking the four nodes and three antinodes.",
+        "view": "scene",
+        "depends_on": [
+          "L",
+          "n"
+        ]
+      },
+      {
+        "id": "wavelength-from-nodes",
+        "goal": "Show that the nth-harmonic mode fits n half-wavelengths into the string length, so lambda = 2L/n.",
+        "view": "scene",
+        "depends_on": [
+          "scene-setup",
+          "L",
+          "n"
+        ]
+      },
+      {
+        "id": "wave-speed",
+        "goal": "Use v = f*lambda with the given harmonic frequency to find the wave speed on the string.",
+        "view": "scene",
+        "depends_on": [
+          "wavelength-from-nodes",
+          "f3"
+        ]
+      },
+      {
+        "id": "fundamental-frequency",
+        "goal": "Find the fundamental frequency as f1 = v/(2L) = f_n/n, one third of the third-harmonic frequency.",
+        "view": "scene",
+        "depends_on": [
+          "wave-speed",
+          "L"
+        ]
+      }
+    ],
+    "quantities": [
+      {
+        "id": "length_ruler",
+        "label": "L",
+        "derivedKey": "length_value",
+        "kind": "scalar",
+        "unit": "m"
+      },
+      {
+        "id": "wavelength_ruler",
+        "label": "λ",
+        "derivedKey": "wavelength",
+        "kind": "scalar",
+        "unit": "m"
+      },
+      {
+        "id": "frequency_label",
+        "label": "f₃",
+        "derivedKey": "frequency",
+        "kind": "scalar",
+        "unit": "Hz"
+      }
+    ],
+    "primitives": [],
+    "freeBody": "point",
+    "checks": {
+      "testCases": [
+        {
+          "name": "third harmonic wavelength",
+          "params": {
+            "L": 2,
+            "f3": 60,
+            "n": 3
+          },
+          "expect": {
+            "wavelength": "2 * p.L / p.n"
+          }
+        },
+        {
+          "name": "wave speed",
+          "params": {
+            "L": 2,
+            "f3": 60,
+            "n": 3
+          },
+          "expect": {
+            "wave_speed": "p.f3 * 2 * p.L / p.n"
+          }
+        },
+        {
+          "name": "fundamental frequency from third harmonic",
+          "params": {
+            "L": 2,
+            "f3": 60,
+            "n": 3
+          },
+          "expect": {
+            "fundamental_frequency": "p.f3 / p.n"
+          }
+        },
+        {
+          "name": "antinode count equals harmonic number",
+          "params": {
+            "L": 2,
+            "f3": 60,
+            "n": 3
+          },
+          "expect": {
+            "antinode_count": "p.n"
+          }
+        },
+        {
+          "name": "node count equals harmonic number plus one",
+          "params": {
+            "L": 2,
+            "f3": 60,
+            "n": 3
+          },
+          "expect": {
+            "node_count": "p.n + 1"
+          }
+        },
+        {
+          "name": "length label copies L",
+          "params": {
+            "L": 2,
+            "f3": 60,
+            "n": 3
+          },
+          "expect": {
+            "length_value": "p.L"
+          }
+        },
+        {
+          "name": "frequency label copies f3",
+          "params": {
+            "L": 2,
+            "f3": 60,
+            "n": 3
+          },
+          "expect": {
+            "frequency": "p.f3"
+          }
+        },
+        {
+          "name": "harmonic number copies n",
+          "params": {
+            "L": 2,
+            "f3": 60,
+            "n": 3
+          },
+          "expect": {
+            "harmonic_number": "p.n"
+          }
+        }
+      ],
+      "limitingCases": [
+        {
+          "name": "fundamental n=1 wavelength is 2L",
+          "params": {
+            "L": 2,
+            "f3": 20,
+            "n": 1
+          },
+          "expect": {
+            "wavelength": "2 * p.L",
+            "fundamental_frequency": "p.f3"
+          }
+        },
+        {
+          "name": "ninth harmonic wavelength",
+          "params": {
+            "L": 9,
+            "f3": 90,
+            "n": 9
+          },
+          "expect": {
+            "wavelength": "2 * p.L / p.n",
+            "fundamental_frequency": "p.f3 / p.n"
+          }
+        }
+      ],
+      "initialConditions": [],
+      "derivatives": [],
+      "proportionalities": [
+        {
+          "name": "wavelength proportional to L at fixed n",
+          "param": "L",
+          "key": "wavelength",
+          "exponent": 1,
+          "factor": 2,
+          "params": {
+            "L": 2,
+            "f3": 60,
+            "n": 3
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "wavelength inversely proportional to n at fixed L",
+          "param": "n",
+          "key": "wavelength",
+          "exponent": -1,
+          "factor": 2,
+          "params": {
+            "L": 2,
+            "f3": 60,
+            "n": 2
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "wave speed proportional to f3 at fixed L,n",
+          "param": "f3",
+          "key": "wave_speed",
+          "exponent": 1,
+          "factor": 2,
+          "params": {
+            "L": 2,
+            "f3": 60,
+            "n": 3
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "wave speed proportional to L at fixed f3,n",
+          "param": "L",
+          "key": "wave_speed",
+          "exponent": 1,
+          "factor": 2,
+          "params": {
+            "L": 2,
+            "f3": 60,
+            "n": 3
+          },
+          "tol": 0.000001
+        }
+      ],
+      "directions": [],
+      "analytic": [],
+      "invariants": []
+    }
+  },
+  "primitiveDefs": [],
+  "provenance": {
+    "problem": "A 2 m string fixed at both ends vibrates in its third harmonic at 60 Hz. Find the wavelength, the wave speed on the string, and the fundamental frequency.",
+    "storedAt": "2026-12-09T07:12:38.455Z",
+    "attemptsToValid": 3,
+    "promptHash": "3dc57da8"
+  }
+}

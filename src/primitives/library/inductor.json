@@ -1,0 +1,30 @@
+{
+  "name": "inductor",
+  "description": "An inductor drawn as a series of semicircular coils between two points.",
+  "args": [
+    {
+      "name": "from",
+      "type": "vec",
+      "description": "Start point of the inductor"
+    },
+    {
+      "name": "to",
+      "type": "vec",
+      "description": "End point of the inductor"
+    },
+    {
+      "name": "coils",
+      "type": "number",
+      "description": "Number of coil turns",
+      "default": 4
+    },
+    {
+      "name": "width",
+      "type": "number",
+      "description": "Width of each coil (perpendicular to the axis)",
+      "default": 4
+    }
+  ],
+  "anchorsSrc": "(args) => ({ start: { x: args.from.x, y: args.from.y }, end: { x: args.to.x, y: args.to.y } })",
+  "expandSrc": "(args) => { const from = args.from; const to = args.to; const coils = args.coils; const width = args.width; const dx = to.x - from.x; const dy = to.y - from.y; const len = Math.hypot(dx, dy) || 1e-9; const ux = dx / len; const uy = dy / len; const px = -uy; const py = ux; const n = Math.max(1, Math.floor(coils)); const points = []; const lead = Math.min(0.15, 0.5 / n) * len; const coilStart = { x: from.x + ux * lead, y: from.y + uy * lead }; const coilEnd = { x: to.x - ux * lead, y: to.y - uy * lead }; const coilLen = Math.hypot(coilEnd.x - coilStart.x, coilEnd.y - coilStart.y); const segLen = coilLen / n; points.push({ x: from.x, y: from.y }); points.push(coilStart); for (let i = 0; i < n; i++) { const t = (i + 0.5) * segLen; const cx = coilStart.x + ux * t + px * width; const cy = coilStart.y + uy * t + py * width; points.push({ x: cx, y: cy }); } points.push(coilEnd); points.push({ x: to.x, y: to.y }); return [ { kind: 'polyline', points: points, closed: false, id: 'inductor_polyline' } ]; }"
+}

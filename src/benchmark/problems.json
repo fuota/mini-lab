@@ -1,0 +1,2091 @@
+{
+ "constants": {
+  "g": 9.81,
+  "G": 6.674e-11,
+  "M_E": 5.972e+24,
+  "R_E": 6371000.0,
+  "k_e": 8987500000.0,
+  "eps0": 8.854e-12,
+  "mu0": 1.2566e-06,
+  "c": 299800000.0,
+  "h": 6.626e-34,
+  "e": 1.602e-19,
+  "m_e": 9.109e-31,
+  "m_p": 1.6726e-27,
+  "hc_eV_nm": 1239.84,
+  "R_gas": 8.314,
+  "rho_w": 1000,
+  "P_atm": 101325
+ },
+ "problems": [
+  {
+   "id": "u01-routine-car",
+   "unit": 1,
+   "role": "routine",
+   "text": "A car starts from rest and accelerates uniformly at 2.5 m/s² for 8 s. Find its final speed and the distance it travels.",
+   "givens": {
+    "a": 2.5,
+    "t": 8
+   },
+   "answers": [
+    {
+     "name": "final speed",
+     "unit": "m/s",
+     "formula": "a*t",
+     "value": 20.0
+    },
+    {
+     "name": "distance",
+     "unit": "m",
+     "formula": "0.5*a*t**2",
+     "value": 80.0
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "axes"
+   ],
+   "diagram": "car on a road with velocity arrow; x–t and v–t graphs"
+  },
+  {
+   "id": "u01-twist-projectile",
+   "unit": 1,
+   "role": "twist",
+   "text": "A ball is launched from level ground at 20 m/s at 35° above the horizontal. Ignore air resistance. Find the time of flight, the horizontal range, and the maximum height.",
+   "givens": {
+    "v0": 20,
+    "theta": 35
+   },
+   "answers": [
+    {
+     "name": "time of flight",
+     "unit": "s",
+     "formula": "2*v0*sin(rad(theta))/g",
+     "value": 2.339
+    },
+    {
+     "name": "range",
+     "unit": "m",
+     "formula": "v0**2*sin(rad(2*theta))/g",
+     "value": 38.32
+    },
+    {
+     "name": "maximum height",
+     "unit": "m",
+     "formula": "(v0*sin(rad(theta)))**2/(2*g)",
+     "value": 6.707
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "trajectory curve"
+   ],
+   "diagram": "parabolic path with launch angle and velocity components"
+  },
+  {
+   "id": "u01-new-cliff-graphs",
+   "unit": 1,
+   "role": "new-shape",
+   "text": "A ball is thrown straight up at 15 m/s from the edge of a 10 m cliff and lands at the base of the cliff. Find how high above the cliff it rises, how long it is in the air, and its speed on impact. Show the velocity–time and position–time graphs of the motion.",
+   "givens": {
+    "v0": 15,
+    "h": 10
+   },
+   "answers": [
+    {
+     "name": "height above the cliff",
+     "unit": "m",
+     "formula": "v0**2/(2*g)",
+     "value": 11.47
+    },
+    {
+     "name": "time in the air",
+     "unit": "s",
+     "formula": "(v0+sqrt(v0**2+2*g*h))/g",
+     "value": 3.621
+    },
+    {
+     "name": "impact speed",
+     "unit": "m/s",
+     "formula": "sqrt(v0**2+2*g*h)",
+     "value": 20.52
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "axes",
+    "plotted curve",
+    "tick marks"
+   ],
+   "diagram": "cliff with ball path; v–t and x–t plots"
+  },
+  {
+   "id": "u02-routine-incline",
+   "unit": 2,
+   "role": "routine",
+   "text": "An 8 kg block is placed on a rough incline that makes a 25° angle with the horizontal. The coefficient of kinetic friction is 0.2. Find the normal force, the friction force, and the acceleration of the block down the incline.",
+   "givens": {
+    "m": 8,
+    "theta": 25,
+    "mu": 0.2
+   },
+   "answers": [
+    {
+     "name": "normal force",
+     "unit": "N",
+     "formula": "m*g*cos(rad(theta))",
+     "value": 71.13
+    },
+    {
+     "name": "friction force",
+     "unit": "N",
+     "formula": "mu*m*g*cos(rad(theta))",
+     "value": 14.23
+    },
+    {
+     "name": "acceleration",
+     "unit": "m/s²",
+     "formula": "g*(sin(rad(theta))-mu*cos(rad(theta)))",
+     "value": 2.368
+    }
+   ],
+   "dynamic": true,
+   "needs": [],
+   "diagram": "incline, block, force arrows"
+  },
+  {
+   "id": "u02-twist-two-blocks",
+   "unit": 2,
+   "role": "twist",
+   "text": "A 10 kg block and a 5 kg block sit in contact on a frictionless horizontal table. A 30 N horizontal force pushes on the 10 kg block, which pushes the 5 kg block. Find the acceleration of the blocks and the contact force between them.",
+   "givens": {
+    "m1": 10,
+    "m2": 5,
+    "F": 30
+   },
+   "answers": [
+    {
+     "name": "acceleration",
+     "unit": "m/s²",
+     "formula": "F/(m1+m2)",
+     "value": 2.0
+    },
+    {
+     "name": "contact force",
+     "unit": "N",
+     "formula": "m2*F/(m1+m2)",
+     "value": 10.0
+    }
+   ],
+   "dynamic": true,
+   "needs": [],
+   "diagram": "two touching blocks on a table with force arrows"
+  },
+  {
+   "id": "u02-new-pulley-table",
+   "unit": 2,
+   "role": "new-shape",
+   "text": "A 4 kg block rests on a horizontal table with coefficient of kinetic friction 0.25. A light rope runs from it over a frictionless pulley at the table edge to a 2 kg block that hangs vertically. The blocks are released from rest. Find the acceleration of the system and the tension in the rope.",
+   "givens": {
+    "m1": 4,
+    "mu": 0.25,
+    "m2": 2
+   },
+   "answers": [
+    {
+     "name": "acceleration",
+     "unit": "m/s²",
+     "formula": "(m2*g-mu*m1*g)/(m1+m2)",
+     "value": 1.635
+    },
+    {
+     "name": "tension",
+     "unit": "N",
+     "formula": "m2*(g-(m2*g-mu*m1*g)/(m1+m2))",
+     "value": 16.35
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "rope",
+    "pulley"
+   ],
+   "diagram": "table, pulley, rope, two blocks"
+  },
+  {
+   "id": "u03-routine-ramp-speed",
+   "unit": 3,
+   "role": "routine",
+   "text": "A 2 kg block slides from rest down a frictionless ramp from a height of 1.5 m. Find its speed at the bottom and its kinetic energy there.",
+   "givens": {
+    "m": 2,
+    "h": 1.5
+   },
+   "answers": [
+    {
+     "name": "speed at the bottom",
+     "unit": "m/s",
+     "formula": "sqrt(2*g*h)",
+     "value": 5.425
+    },
+    {
+     "name": "kinetic energy at the bottom",
+     "unit": "J",
+     "formula": "m*g*h",
+     "value": 29.43
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "ramp"
+   ],
+   "diagram": "ramp with block; energy bars (PE → KE)"
+  },
+  {
+   "id": "u03-twist-friction-stop",
+   "unit": 3,
+   "role": "twist",
+   "text": "A 2 kg block slides on a rough horizontal floor with initial speed 4 m/s. The coefficient of kinetic friction is 0.25. Find the friction force, the distance the block slides before stopping, and the work done by friction.",
+   "givens": {
+    "m": 2,
+    "v0": 4,
+    "mu": 0.25
+   },
+   "answers": [
+    {
+     "name": "friction force",
+     "unit": "N",
+     "formula": "mu*m*g",
+     "value": 4.905
+    },
+    {
+     "name": "stopping distance",
+     "unit": "m",
+     "formula": "v0**2/(2*mu*g)",
+     "value": 3.262
+    },
+    {
+     "name": "work done by friction",
+     "unit": "J",
+     "formula": "-0.5*m*v0**2",
+     "value": -16.0
+    }
+   ],
+   "dynamic": true,
+   "needs": [],
+   "diagram": "block on floor, friction arrow, energy bars"
+  },
+  {
+   "id": "u03-new-loop",
+   "unit": 3,
+   "role": "new-shape",
+   "text": "A small cart rolls without friction down a track and around a vertical circular loop of radius 0.8 m. Find the minimum speed at the top of the loop to stay on the track, the minimum release height above the bottom of the loop, and the speed at the bottom for that release.",
+   "givens": {
+    "R": 0.8
+   },
+   "answers": [
+    {
+     "name": "minimum speed at the top",
+     "unit": "m/s",
+     "formula": "sqrt(g*R)",
+     "value": 2.801
+    },
+    {
+     "name": "minimum release height",
+     "unit": "m",
+     "formula": "2.5*R",
+     "value": 2.0
+    },
+    {
+     "name": "speed at the bottom",
+     "unit": "m/s",
+     "formula": "sqrt(5*g*R)",
+     "value": 6.264
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "loop track",
+    "energy bar chart"
+   ],
+   "diagram": "track with a loop and a cart; energy bars"
+  },
+  {
+   "id": "u04-routine-elastic",
+   "unit": 4,
+   "role": "routine",
+   "text": "A 2 kg cart moving at 3 m/s collides head-on and elastically with a 1 kg cart at rest. Find the velocity of each cart after the collision.",
+   "givens": {
+    "m1": 2,
+    "v1": 3,
+    "m2": 1
+   },
+   "answers": [
+    {
+     "name": "velocity of the 2 kg cart",
+     "unit": "m/s",
+     "formula": "(m1-m2)/(m1+m2)*v1",
+     "value": 1.0
+    },
+    {
+     "name": "velocity of the 1 kg cart",
+     "unit": "m/s",
+     "formula": "2*m1/(m1+m2)*v1",
+     "value": 4.0
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "collision event"
+   ],
+   "diagram": "two carts before/after; momentum arrows"
+  },
+  {
+   "id": "u04-twist-inelastic",
+   "unit": 4,
+   "role": "twist",
+   "text": "A 1500 kg car moving at 20 m/s collides with a stationary 1000 kg car and the two lock together. Find their common speed and the kinetic energy lost in the collision.",
+   "givens": {
+    "m1": 1500,
+    "v1": 20,
+    "m2": 1000
+   },
+   "answers": [
+    {
+     "name": "common speed",
+     "unit": "m/s",
+     "formula": "m1*v1/(m1+m2)",
+     "value": 12.0
+    },
+    {
+     "name": "kinetic energy lost",
+     "unit": "J",
+     "formula": "0.5*m1*v1**2-0.5*(m1+m2)*(m1*v1/(m1+m2))**2",
+     "value": 120000.0
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "collision event"
+   ],
+   "diagram": "two cars joining; before/after"
+  },
+  {
+   "id": "u04-new-ballistic-pendulum",
+   "unit": 4,
+   "role": "new-shape",
+   "text": "A 0.01 kg bullet moving at 400 m/s embeds itself in a 2 kg block hanging at rest from a long light string. Find the speed of the block just after impact and the maximum height it rises.",
+   "givens": {
+    "mb": 0.01,
+    "vb": 400,
+    "M": 2
+   },
+   "answers": [
+    {
+     "name": "speed just after impact",
+     "unit": "m/s",
+     "formula": "mb*vb/(mb+M)",
+     "value": 1.99
+    },
+    {
+     "name": "maximum height",
+     "unit": "m",
+     "formula": "(mb*vb/(mb+M))**2/(2*g)",
+     "value": 0.2019
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "string",
+    "arc path"
+   ],
+   "diagram": "hanging block on strings, bullet, swing arc"
+  },
+  {
+   "id": "u05-routine-torque",
+   "unit": 5,
+   "role": "routine",
+   "text": "A uniform solid disk of mass 4 kg and radius 0.5 m is free to spin about its centre. A constant 20 N force acts tangentially at the rim, starting from rest. Find the moment of inertia, the angular acceleration, and the angular speed after 3 s.",
+   "givens": {
+    "M": 4,
+    "R": 0.5,
+    "F": 20,
+    "t": 3
+   },
+   "answers": [
+    {
+     "name": "moment of inertia",
+     "unit": "kg·m²",
+     "formula": "0.5*M*R**2",
+     "value": 0.5
+    },
+    {
+     "name": "angular acceleration",
+     "unit": "rad/s²",
+     "formula": "F*R/(0.5*M*R**2)",
+     "value": 20.0
+    },
+    {
+     "name": "angular speed after 3 s",
+     "unit": "rad/s",
+     "formula": "F*R/(0.5*M*R**2)*t",
+     "value": 60.0
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "disk with rotation marker"
+   ],
+   "diagram": "disk, tangential force, rotation arc"
+  },
+  {
+   "id": "u05-twist-rolling",
+   "unit": 5,
+   "role": "twist",
+   "text": "A solid cylinder rolls without slipping from rest down a 30° incline. Find its acceleration down the incline and its speed after it has rolled 2 m along the incline. How does the acceleration compare with a block sliding without friction?",
+   "givens": {
+    "theta": 30,
+    "d": 2
+   },
+   "answers": [
+    {
+     "name": "acceleration of the cylinder",
+     "unit": "m/s²",
+     "formula": "g*sin(rad(theta))/1.5",
+     "value": 3.27
+    },
+    {
+     "name": "speed after 2 m",
+     "unit": "m/s",
+     "formula": "sqrt(2*g*sin(rad(theta))/1.5*d)",
+     "value": 3.617
+    },
+    {
+     "name": "acceleration of a frictionless block",
+     "unit": "m/s²",
+     "formula": "g*sin(rad(theta))",
+     "value": 4.905
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "rotating body marker"
+   ],
+   "diagram": "incline with cylinder and a rotation mark"
+  },
+  {
+   "id": "u05-new-ladder",
+   "unit": 5,
+   "role": "new-shape",
+   "text": "A uniform 5 m ladder of mass 20 kg leans against a frictionless vertical wall and makes a 60° angle with the rough horizontal floor. The ladder is in equilibrium. Find the force of the wall on the ladder, the normal force from the floor, and the minimum coefficient of static friction at the floor.",
+   "givens": {
+    "L": 5,
+    "M": 20,
+    "theta": 60
+   },
+   "answers": [
+    {
+     "name": "force of the wall",
+     "unit": "N",
+     "formula": "M*g/(2*tan(rad(theta)))",
+     "value": 56.64
+    },
+    {
+     "name": "normal force from the floor",
+     "unit": "N",
+     "formula": "M*g",
+     "value": 196.2
+    },
+    {
+     "name": "minimum coefficient of friction",
+     "unit": "",
+     "formula": "1/(2*tan(rad(theta)))",
+     "value": 0.2887
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "ladder",
+    "wall",
+    "force arrows"
+   ],
+   "diagram": "ladder against a wall with four forces"
+  },
+  {
+   "id": "u06-routine-circular-orbit",
+   "unit": 6,
+   "role": "routine",
+   "text": "A satellite moves in a circular orbit 400 km above Earth's surface. Find its orbital speed and its period.",
+   "givens": {
+    "alt": 400000.0
+   },
+   "answers": [
+    {
+     "name": "orbital speed",
+     "unit": "m/s",
+     "formula": "sqrt(G*M_E/(R_E+alt))",
+     "value": 7672.0
+    },
+    {
+     "name": "period",
+     "unit": "s",
+     "formula": "2*pi*(R_E+alt)/sqrt(G*M_E/(R_E+alt))",
+     "value": 5545.0
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "circle path",
+    "planet"
+   ],
+   "diagram": "Earth, circular orbit, satellite, velocity arrow"
+  },
+  {
+   "id": "u06-twist-escape",
+   "unit": 6,
+   "role": "twist",
+   "text": "Find the escape speed from the surface of Earth, and the minimum kinetic energy needed to launch a 1000 kg probe to escape.",
+   "givens": {
+    "m": 1000
+   },
+   "answers": [
+    {
+     "name": "escape speed",
+     "unit": "m/s",
+     "formula": "sqrt(2*G*M_E/R_E)",
+     "value": 11190.0
+    },
+    {
+     "name": "minimum kinetic energy",
+     "unit": "J",
+     "formula": "G*M_E*m/R_E",
+     "value": 62560000000.0
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "planet"
+   ],
+   "diagram": "Earth with a launch arrow"
+  },
+  {
+   "id": "u06-new-ellipse",
+   "unit": 6,
+   "role": "new-shape",
+   "text": "A satellite orbits Earth on an ellipse with its closest approach 7000 km and its farthest distance 21000 km from Earth's centre. Find the semi-major axis, the eccentricity, the period, and the speeds at closest and farthest approach.",
+   "givens": {
+    "rp": 7000000.0,
+    "ra": 21000000.0
+   },
+   "answers": [
+    {
+     "name": "semi-major axis",
+     "unit": "m",
+     "formula": "(rp+ra)/2",
+     "value": 14000000.0
+    },
+    {
+     "name": "eccentricity",
+     "unit": "",
+     "formula": "(ra-rp)/(ra+rp)",
+     "value": 0.5
+    },
+    {
+     "name": "period",
+     "unit": "s",
+     "formula": "2*pi*sqrt(((rp+ra)/2)**3/(G*M_E))",
+     "value": 16490.0
+    },
+    {
+     "name": "speed at closest approach",
+     "unit": "m/s",
+     "formula": "sqrt(G*M_E*(2/rp-2/(rp+ra)))",
+     "value": 9242.0
+    },
+    {
+     "name": "speed at farthest approach",
+     "unit": "m/s",
+     "formula": "sqrt(G*M_E*(2/rp-2/(rp+ra)))*rp/ra",
+     "value": 3081.0
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "ellipse path",
+    "planet"
+   ],
+   "diagram": "elliptical orbit with perigee and apogee"
+  },
+  {
+   "id": "u07-routine-spring",
+   "unit": 7,
+   "role": "routine",
+   "text": "A 2 kg block on a frictionless horizontal surface is attached to a spring with constant 50 N/m. It is pulled 0.2 m from equilibrium and released from rest. Find the angular frequency, the period, the maximum speed, and the maximum acceleration.",
+   "givens": {
+    "m": 2,
+    "k": 50,
+    "A": 0.2
+   },
+   "answers": [
+    {
+     "name": "angular frequency",
+     "unit": "rad/s",
+     "formula": "sqrt(k/m)",
+     "value": 5.0
+    },
+    {
+     "name": "period",
+     "unit": "s",
+     "formula": "2*pi/sqrt(k/m)",
+     "value": 1.257
+    },
+    {
+     "name": "maximum speed",
+     "unit": "m/s",
+     "formula": "A*sqrt(k/m)",
+     "value": 1.0
+    },
+    {
+     "name": "maximum acceleration",
+     "unit": "m/s²",
+     "formula": "A*k/m",
+     "value": 5.0
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "spring"
+   ],
+   "diagram": "wall, spring, block, equilibrium mark"
+  },
+  {
+   "id": "u07-twist-damped",
+   "unit": 7,
+   "role": "twist",
+   "text": "A 0.4 kg mass on a spring of constant 80 N/m moves through a fluid that exerts a drag force of 0.8 N·s/m times its speed. Find the damping ratio, the angular frequency of the damped oscillation, and the fraction of the initial amplitude remaining after 5 s.",
+   "givens": {
+    "m": 0.4,
+    "k": 80,
+    "b": 0.8
+   },
+   "answers": [
+    {
+     "name": "damping ratio",
+     "unit": "",
+     "formula": "b/(2*sqrt(k*m))",
+     "value": 0.07071
+    },
+    {
+     "name": "damped angular frequency",
+     "unit": "rad/s",
+     "formula": "sqrt(k/m-(b/(2*m))**2)",
+     "value": 14.11
+    },
+    {
+     "name": "amplitude fraction after 5 s",
+     "unit": "",
+     "formula": "exp(-b/(2*m)*5)",
+     "value": 0.006738
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "spring",
+    "decay envelope"
+   ],
+   "diagram": "spring-mass with damper; x–t plot with envelope"
+  },
+  {
+   "id": "u07-new-pendulum",
+   "unit": 7,
+   "role": "new-shape",
+   "text": "A 0.5 kg bob hangs from a light 1.5 m string and is released from rest at a 10° angle from the vertical. Find the period for small oscillations, the speed of the bob at the lowest point, and the tension in the string there.",
+   "givens": {
+    "m": 0.5,
+    "L": 1.5,
+    "theta0": 10
+   },
+   "answers": [
+    {
+     "name": "period",
+     "unit": "s",
+     "formula": "2*pi*sqrt(L/g)",
+     "value": 2.457
+    },
+    {
+     "name": "speed at the lowest point",
+     "unit": "m/s",
+     "formula": "sqrt(2*g*L*(1-cos(rad(theta0))))",
+     "value": 0.6687
+    },
+    {
+     "name": "tension at the lowest point",
+     "unit": "N",
+     "formula": "m*g*(3-2*cos(rad(theta0)))",
+     "value": 5.054
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "string",
+    "pendulum arc"
+   ],
+   "diagram": "pendulum with arc and angle"
+  },
+  {
+   "id": "u08-routine-travelling-wave",
+   "unit": 8,
+   "role": "routine",
+   "text": "A transverse wave on a string has amplitude 0.05 m, frequency 4 Hz and wavelength 1.5 m. Find its wave speed, wave number, angular frequency, and the maximum transverse speed of a point on the string.",
+   "givens": {
+    "A": 0.05,
+    "f": 4,
+    "lam": 1.5
+   },
+   "answers": [
+    {
+     "name": "wave speed",
+     "unit": "m/s",
+     "formula": "f*lam",
+     "value": 6.0
+    },
+    {
+     "name": "wave number",
+     "unit": "rad/m",
+     "formula": "2*pi/lam",
+     "value": 4.189
+    },
+    {
+     "name": "angular frequency",
+     "unit": "rad/s",
+     "formula": "2*pi*f",
+     "value": 25.13
+    },
+    {
+     "name": "maximum transverse speed",
+     "unit": "m/s",
+     "formula": "A*2*pi*f",
+     "value": 1.257
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "sine curve",
+    "axes"
+   ],
+   "diagram": "snapshot of a travelling wave, moving with time"
+  },
+  {
+   "id": "u08-twist-standing",
+   "unit": 8,
+   "role": "twist",
+   "text": "A 2 m string fixed at both ends vibrates in its third harmonic at 60 Hz. Find the wavelength, the wave speed on the string, and the fundamental frequency.",
+   "givens": {
+    "L": 2,
+    "f3": 60,
+    "n": 3
+   },
+   "answers": [
+    {
+     "name": "wavelength",
+     "unit": "m",
+     "formula": "2*L/n",
+     "value": 1.333
+    },
+    {
+     "name": "wave speed",
+     "unit": "m/s",
+     "formula": "2*L*f3/n",
+     "value": 80.0
+    },
+    {
+     "name": "fundamental frequency",
+     "unit": "Hz",
+     "formula": "f3/n",
+     "value": 20.0
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "sine curve",
+    "nodes marks"
+   ],
+   "diagram": "standing wave with nodes and antinodes"
+  },
+  {
+   "id": "u08-new-doppler",
+   "unit": 8,
+   "role": "new-shape",
+   "text": "An ambulance siren emits a 700 Hz tone while the ambulance moves at 25 m/s along a straight road. The speed of sound is 343 m/s. Find the frequency heard by a stationary observer as the ambulance approaches and as it recedes.",
+   "givens": {
+    "f0": 700,
+    "vs": 25,
+    "v": 343
+   },
+   "answers": [
+    {
+     "name": "frequency approaching",
+     "unit": "Hz",
+     "formula": "v*f0/(v-vs)",
+     "value": 755.0
+    },
+    {
+     "name": "frequency receding",
+     "unit": "Hz",
+     "formula": "v*f0/(v+vs)",
+     "value": 652.4
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "wavefront circles"
+   ],
+   "diagram": "moving source with compressed/stretched wavefronts"
+  },
+  {
+   "id": "u09-routine-pressure",
+   "unit": 9,
+   "role": "routine",
+   "text": "Find the gauge pressure and the absolute pressure at a depth of 12 m in fresh water open to the atmosphere.",
+   "givens": {
+    "depth": 12
+   },
+   "answers": [
+    {
+     "name": "gauge pressure",
+     "unit": "Pa",
+     "formula": "rho_w*g*depth",
+     "value": 117700.0
+    },
+    {
+     "name": "absolute pressure",
+     "unit": "Pa",
+     "formula": "P_atm+rho_w*g*depth",
+     "value": 219000.0
+    }
+   ],
+   "dynamic": false,
+   "needs": [],
+   "diagram": "water column with depth and pressure arrows"
+  },
+  {
+   "id": "u09-twist-floating-block",
+   "unit": 9,
+   "role": "twist",
+   "text": "A wooden cube of side 0.2 m and density 600 kg/m³ floats in fresh water. Find its mass, the fraction of its volume that is submerged, the depth to which it sinks, and the buoyant force on it.",
+   "givens": {
+    "s": 0.2,
+    "rho_b": 600
+   },
+   "answers": [
+    {
+     "name": "mass",
+     "unit": "kg",
+     "formula": "rho_b*s**3",
+     "value": 4.8
+    },
+    {
+     "name": "submerged fraction",
+     "unit": "",
+     "formula": "rho_b/rho_w",
+     "value": 0.6
+    },
+    {
+     "name": "submerged depth",
+     "unit": "m",
+     "formula": "s*rho_b/rho_w",
+     "value": 0.12
+    },
+    {
+     "name": "buoyant force",
+     "unit": "N",
+     "formula": "rho_b*s**3*g",
+     "value": 47.09
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "waterline"
+   ],
+   "diagram": "floating cube with waterline and two forces"
+  },
+  {
+   "id": "u09-new-pipe",
+   "unit": 9,
+   "role": "new-shape",
+   "text": "Water flows through a horizontal pipe that narrows from a diameter of 0.10 m to 0.05 m. In the wide section the speed is 2 m/s and the pressure is 200 kPa. Find the speed and pressure in the narrow section and the volume flow rate.",
+   "givens": {
+    "d1": 0.1,
+    "d2": 0.05,
+    "v1": 2,
+    "P1": 200000
+   },
+   "answers": [
+    {
+     "name": "speed in the narrow section",
+     "unit": "m/s",
+     "formula": "v1*(d1/d2)**2",
+     "value": 8.0
+    },
+    {
+     "name": "pressure in the narrow section",
+     "unit": "Pa",
+     "formula": "P1+0.5*rho_w*(v1**2-(v1*(d1/d2)**2)**2)",
+     "value": 170000.0
+    },
+    {
+     "name": "volume flow rate",
+     "unit": "m³/s",
+     "formula": "v1*pi*(d1/2)**2",
+     "value": 0.01571
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "pipe shape",
+    "flow arrows"
+   ],
+   "diagram": "pipe with a constriction and flow arrows"
+  },
+  {
+   "id": "u10-routine-calorimetry",
+   "unit": 10,
+   "role": "routine",
+   "text": "A 0.2 kg piece of copper (specific heat 385 J/kg·K) at 100 °C is dropped into 0.5 kg of water (specific heat 4186 J/kg·K) at 20 °C in an insulated container. Find the final equilibrium temperature.",
+   "givens": {
+    "m1": 0.2,
+    "c1": 385,
+    "T1": 100,
+    "m2": 0.5,
+    "c2": 4186,
+    "T2": 20
+   },
+   "answers": [
+    {
+     "name": "final temperature",
+     "unit": "°C",
+     "formula": "(m1*c1*T1+m2*c2*T2)/(m1*c1+m2*c2)",
+     "value": 22.84
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "temperature bars"
+   ],
+   "diagram": "two bodies, temperature bars before/after"
+  },
+  {
+   "id": "u10-twist-isothermal",
+   "unit": 10,
+   "role": "twist",
+   "text": "One mole of an ideal gas at 300 K is compressed isothermally from 10 L to 5 L. Find the initial and final pressures and the work done on the gas.",
+   "givens": {
+    "n": 1,
+    "T": 300,
+    "V1": 0.01,
+    "V2": 0.005
+   },
+   "answers": [
+    {
+     "name": "initial pressure",
+     "unit": "Pa",
+     "formula": "n*R_gas*T/V1",
+     "value": 249400.0
+    },
+    {
+     "name": "final pressure",
+     "unit": "Pa",
+     "formula": "n*R_gas*T/V2",
+     "value": 498800.0
+    },
+    {
+     "name": "work done on the gas",
+     "unit": "J",
+     "formula": "n*R_gas*T*log(V1/V2)",
+     "value": 1729.0
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "PV curve",
+    "axes"
+   ],
+   "diagram": "piston and a PV isotherm with the area shaded"
+  },
+  {
+   "id": "u10-new-pv-cycle",
+   "unit": 10,
+   "role": "new-shape",
+   "text": "A monatomic ideal gas follows this cycle: it expands at constant pressure 300 kPa from 1.0 L to 3.0 L, is cooled at constant volume to 100 kPa, is compressed at constant pressure to 1.0 L, and is heated at constant volume back to 300 kPa. Find the net work per cycle, the heat absorbed per cycle, and the efficiency.",
+   "givens": {
+    "Ph": 300000.0,
+    "Pl": 100000.0,
+    "V1": 0.001,
+    "V2": 0.003
+   },
+   "answers": [
+    {
+     "name": "net work",
+     "unit": "J",
+     "formula": "(Ph-Pl)*(V2-V1)",
+     "value": 400.0
+    },
+    {
+     "name": "heat absorbed",
+     "unit": "J",
+     "formula": "2.5*Ph*(V2-V1)+1.5*V1*(Ph-Pl)",
+     "value": 1800.0
+    },
+    {
+     "name": "efficiency",
+     "unit": "",
+     "formula": "(Ph-Pl)*(V2-V1)/(2.5*Ph*(V2-V1)+1.5*V1*(Ph-Pl))",
+     "value": 0.2222
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "PV rectangle cycle",
+    "axes"
+   ],
+   "diagram": "rectangular PV cycle with arrows"
+  },
+  {
+   "id": "u11-routine-coulomb",
+   "unit": 11,
+   "role": "routine",
+   "text": "A +3 µC point charge and a −5 µC point charge are 0.30 m apart in vacuum. Find the magnitude of the force each exerts on the other and say whether it is attractive or repulsive.",
+   "givens": {
+    "q1": 3e-06,
+    "q2": 5e-06,
+    "r": 0.3
+   },
+   "answers": [
+    {
+     "name": "force magnitude",
+     "unit": "N",
+     "formula": "k_e*q1*q2/r**2",
+     "value": 1.498
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "charge symbols"
+   ],
+   "diagram": "two charges with force arrows toward each other"
+  },
+  {
+   "id": "u11-twist-dipole",
+   "unit": 11,
+   "role": "twist",
+   "text": "A +4 µC charge and a −4 µC charge are 0.20 m apart. Find the electric field at the midpoint between them, and the electric potential there.",
+   "givens": {
+    "q": 4e-06,
+    "d": 0.2
+   },
+   "answers": [
+    {
+     "name": "electric field at the midpoint",
+     "unit": "N/C",
+     "formula": "2*k_e*q/(d/2)**2",
+     "value": 7190000.0
+    },
+    {
+     "name": "potential at the midpoint",
+     "unit": "V",
+     "formula": "0",
+     "value": 0.0
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "charge symbols",
+    "field vector"
+   ],
+   "diagram": "dipole with field arrows at the midpoint"
+  },
+  {
+   "id": "u11-new-field-point",
+   "unit": 11,
+   "role": "new-shape",
+   "text": "Two +2 µC charges sit at (0, 0) and (0.4 m, 0). Find the electric field at the point (0.2 m, 0.15 m): its x and y components.",
+   "givens": {
+    "q": 2e-06
+   },
+   "answers": [
+    {
+     "name": "x component",
+     "unit": "N/C",
+     "formula": "0",
+     "value": 0.0
+    },
+    {
+     "name": "y component",
+     "unit": "N/C",
+     "formula": "2*k_e*q/0.25**2*(0.15/0.25)",
+     "value": 345100.0
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "charge symbols",
+    "field vectors"
+   ],
+   "diagram": "two charges and the field vectors at a point"
+  },
+  {
+   "id": "u12-routine-parallel-plate",
+   "unit": 12,
+   "role": "routine",
+   "text": "A parallel-plate capacitor has plates of area 0.02 m² separated by 1.0 mm of vacuum and is connected to a 100 V battery. Find its capacitance, the charge on it, and the energy stored.",
+   "givens": {
+    "A": 0.02,
+    "d": 0.001,
+    "V": 100
+   },
+   "answers": [
+    {
+     "name": "capacitance",
+     "unit": "F",
+     "formula": "eps0*A/d",
+     "value": 1.771e-10
+    },
+    {
+     "name": "charge",
+     "unit": "C",
+     "formula": "eps0*A/d*V",
+     "value": 1.771e-08
+    },
+    {
+     "name": "stored energy",
+     "unit": "J",
+     "formula": "0.5*eps0*A/d*V**2",
+     "value": 8.854e-07
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "plates",
+    "field lines"
+   ],
+   "diagram": "plates with charges and field lines"
+  },
+  {
+   "id": "u12-twist-dielectric",
+   "unit": 12,
+   "role": "twist",
+   "text": "A parallel-plate capacitor has plates of area 0.02 m² separated by 1.0 mm of vacuum and is connected to a 100 V battery. While it stays connected, a dielectric of constant 4 is slid fully between the plates. Find the new capacitance, charge, and stored energy.",
+   "givens": {
+    "A": 0.02,
+    "d": 0.001,
+    "V": 100,
+    "kappa": 4
+   },
+   "answers": [
+    {
+     "name": "new capacitance",
+     "unit": "F",
+     "formula": "kappa*eps0*A/d",
+     "value": 7.083e-10
+    },
+    {
+     "name": "new charge",
+     "unit": "C",
+     "formula": "kappa*eps0*A/d*V",
+     "value": 7.083e-08
+    },
+    {
+     "name": "new stored energy",
+     "unit": "J",
+     "formula": "0.5*kappa*eps0*A/d*V**2",
+     "value": 3.542e-06
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "plates",
+    "dielectric slab"
+   ],
+   "diagram": "plates with a dielectric slab inserted"
+  },
+  {
+   "id": "u12-new-network",
+   "unit": 12,
+   "role": "new-shape",
+   "text": "A 2 µF and a 3 µF capacitor are connected in series, and that pair is connected in parallel with a 4 µF capacitor. The combination is connected across a 12 V battery. Find the equivalent capacitance, the charge on the 2 µF capacitor, and the voltage across it.",
+   "givens": {
+    "C1": 2e-06,
+    "C2": 3e-06,
+    "C3": 4e-06,
+    "V": 12
+   },
+   "answers": [
+    {
+     "name": "equivalent capacitance",
+     "unit": "F",
+     "formula": "C1*C2/(C1+C2)+C3",
+     "value": 5.2e-06
+    },
+    {
+     "name": "charge on the 2 µF capacitor",
+     "unit": "C",
+     "formula": "C1*C2/(C1+C2)*V",
+     "value": 1.44e-05
+    },
+    {
+     "name": "voltage across the 2 µF capacitor",
+     "unit": "V",
+     "formula": "C2/(C1+C2)*V",
+     "value": 7.2
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "capacitor symbol",
+    "battery symbol",
+    "wire"
+   ],
+   "diagram": "circuit schematic"
+  },
+  {
+   "id": "u13-routine-series",
+   "unit": 13,
+   "role": "routine",
+   "text": "A 12 V battery is connected across a 4 Ω resistor and an 8 Ω resistor in series. Find the current, the voltage across each resistor, and the total power delivered.",
+   "givens": {
+    "V": 12,
+    "R1": 4,
+    "R2": 8
+   },
+   "answers": [
+    {
+     "name": "current",
+     "unit": "A",
+     "formula": "V/(R1+R2)",
+     "value": 1.0
+    },
+    {
+     "name": "voltage across the 4 Ω resistor",
+     "unit": "V",
+     "formula": "V*R1/(R1+R2)",
+     "value": 4.0
+    },
+    {
+     "name": "voltage across the 8 Ω resistor",
+     "unit": "V",
+     "formula": "V*R2/(R1+R2)",
+     "value": 8.0
+    },
+    {
+     "name": "total power",
+     "unit": "W",
+     "formula": "V*V/(R1+R2)",
+     "value": 12.0
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "resistor symbol",
+    "battery symbol",
+    "wire"
+   ],
+   "diagram": "series circuit schematic"
+  },
+  {
+   "id": "u13-twist-series-parallel",
+   "unit": 13,
+   "role": "twist",
+   "text": "A 12 V battery drives a 4 Ω resistor in series with a parallel pair of a 6 Ω and a 3 Ω resistor. Find the total current, the voltage across the parallel pair, and the current in the 6 Ω resistor.",
+   "givens": {
+    "V": 12,
+    "R1": 6,
+    "R2": 3,
+    "R3": 4
+   },
+   "answers": [
+    {
+     "name": "total current",
+     "unit": "A",
+     "formula": "V/(R1*R2/(R1+R2)+R3)",
+     "value": 2.0
+    },
+    {
+     "name": "voltage across the parallel pair",
+     "unit": "V",
+     "formula": "V/(R1*R2/(R1+R2)+R3)*(R1*R2/(R1+R2))",
+     "value": 4.0
+    },
+    {
+     "name": "current in the 6 Ω resistor",
+     "unit": "A",
+     "formula": "V/(R1*R2/(R1+R2)+R3)*(R1*R2/(R1+R2))/R1",
+     "value": 0.6667
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "resistor symbol",
+    "battery symbol",
+    "wire"
+   ],
+   "diagram": "series-parallel schematic"
+  },
+  {
+   "id": "u13-new-rc-charging",
+   "unit": 13,
+   "role": "new-shape",
+   "text": "A 9 V battery charges an initially empty 100 µF capacitor through a 10 kΩ resistor. Find the time constant, the initial current, the capacitor voltage after 2 s, and the time for the capacitor to reach 90% of the battery voltage.",
+   "givens": {
+    "V": 9,
+    "R": 10000.0,
+    "C": 0.0001
+   },
+   "answers": [
+    {
+     "name": "time constant",
+     "unit": "s",
+     "formula": "R*C",
+     "value": 1.0
+    },
+    {
+     "name": "initial current",
+     "unit": "A",
+     "formula": "V/R",
+     "value": 0.0009
+    },
+    {
+     "name": "capacitor voltage after 2 s",
+     "unit": "V",
+     "formula": "V*(1-exp(-2/(R*C)))",
+     "value": 7.782
+    },
+    {
+     "name": "time to reach 90%",
+     "unit": "s",
+     "formula": "R*C*log(10)",
+     "value": 2.303
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "capacitor symbol",
+    "resistor symbol",
+    "battery symbol",
+    "plotted curve"
+   ],
+   "diagram": "RC schematic and v_C(t) plot"
+  },
+  {
+   "id": "u14-routine-circular-motion",
+   "unit": 14,
+   "role": "routine",
+   "text": "A proton moves at 3.0 × 10⁶ m/s perpendicular to a uniform 0.5 T magnetic field. Find the magnetic force on it, the radius of its circular path, and the period of its motion.",
+   "givens": {
+    "v": 3000000.0,
+    "B": 0.5
+   },
+   "answers": [
+    {
+     "name": "magnetic force",
+     "unit": "N",
+     "formula": "e*v*B",
+     "value": 2.403e-13
+    },
+    {
+     "name": "radius",
+     "unit": "m",
+     "formula": "m_p*v/(e*B)",
+     "value": 0.06264
+    },
+    {
+     "name": "period",
+     "unit": "s",
+     "formula": "2*pi*m_p/(e*B)",
+     "value": 1.312e-07
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "field symbols (⊗/⊙)",
+    "circle path"
+   ],
+   "diagram": "circular path in a field pointing into the page"
+  },
+  {
+   "id": "u14-twist-wire",
+   "unit": 14,
+   "role": "twist",
+   "text": "A straight wire 0.4 m long carries 5 A and sits in a uniform 0.3 T field that makes a 30° angle with the wire. Find the magnetic force on the wire.",
+   "givens": {
+    "I": 5,
+    "L": 0.4,
+    "B": 0.3,
+    "theta": 30
+   },
+   "answers": [
+    {
+     "name": "magnetic force",
+     "unit": "N",
+     "formula": "I*L*B*sin(rad(theta))",
+     "value": 0.3
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "wire",
+    "field arrows"
+   ],
+   "diagram": "wire with current and field direction at an angle"
+  },
+  {
+   "id": "u14-new-velocity-selector",
+   "unit": 14,
+   "role": "new-shape",
+   "text": "In a velocity selector, a 2.0 × 10⁴ V/m electric field points up the page and a 0.10 T magnetic field points into the page. Find the speed of a charged particle that passes straight through undeflected. A proton with that speed then enters a region with only the magnetic field; find the radius of its path.",
+   "givens": {
+    "E": 20000.0,
+    "B": 0.1
+   },
+   "answers": [
+    {
+     "name": "selected speed",
+     "unit": "m/s",
+     "formula": "E/B",
+     "value": 200000.0
+    },
+    {
+     "name": "radius of the proton's path",
+     "unit": "m",
+     "formula": "m_p*(E/B)/(e*B)",
+     "value": 0.02088
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "field symbols (⊗/⊙)",
+    "plates"
+   ],
+   "diagram": "plates, field symbols, particle path"
+  },
+  {
+   "id": "u15-routine-faraday",
+   "unit": 15,
+   "role": "routine",
+   "text": "A single loop of area 0.05 m² lies perpendicular to a magnetic field that drops uniformly from 0.8 T to zero in 0.2 s. The loop's resistance is 2 Ω. Find the induced emf and the induced current.",
+   "givens": {
+    "A": 0.05,
+    "B0": 0.8,
+    "dt": 0.2,
+    "R": 2
+   },
+   "answers": [
+    {
+     "name": "induced emf",
+     "unit": "V",
+     "formula": "A*B0/dt",
+     "value": 0.2
+    },
+    {
+     "name": "induced current",
+     "unit": "A",
+     "formula": "A*B0/dt/R",
+     "value": 0.1
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "loop",
+    "field symbols (⊗/⊙)"
+   ],
+   "diagram": "loop in a field with induced current direction"
+  },
+  {
+   "id": "u15-twist-motional-emf",
+   "unit": 15,
+   "role": "twist",
+   "text": "A conducting rod 0.5 m long slides at a constant 4 m/s along frictionless rails connected through a 3 Ω resistor, in a uniform 0.6 T field perpendicular to the rails. Find the emf, the current, and the force needed to keep the rod moving at constant speed.",
+   "givens": {
+    "B": 0.6,
+    "L": 0.5,
+    "v": 4,
+    "R": 3
+   },
+   "answers": [
+    {
+     "name": "emf",
+     "unit": "V",
+     "formula": "B*L*v",
+     "value": 1.2
+    },
+    {
+     "name": "current",
+     "unit": "A",
+     "formula": "B*L*v/R",
+     "value": 0.4
+    },
+    {
+     "name": "force on the rod",
+     "unit": "N",
+     "formula": "B*(B*L*v/R)*L",
+     "value": 0.12
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "rails",
+    "field symbols (⊗/⊙)"
+   ],
+   "diagram": "rod on rails with field into the page"
+  },
+  {
+   "id": "u15-new-rl",
+   "unit": 15,
+   "role": "new-shape",
+   "text": "A 20 V battery is connected through a switch to a 0.5 H inductor in series with a 10 Ω resistor. Find the time constant, the final current, and the current 0.1 s after the switch is closed.",
+   "givens": {
+    "V": 20,
+    "L": 0.5,
+    "R": 10,
+    "t": 0.1
+   },
+   "answers": [
+    {
+     "name": "time constant",
+     "unit": "s",
+     "formula": "L/R",
+     "value": 0.05
+    },
+    {
+     "name": "final current",
+     "unit": "A",
+     "formula": "V/R",
+     "value": 2.0
+    },
+    {
+     "name": "current after 0.1 s",
+     "unit": "A",
+     "formula": "V/R*(1-exp(-t/(L/R)))",
+     "value": 1.729
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "inductor symbol",
+    "resistor symbol",
+    "battery symbol",
+    "plotted curve"
+   ],
+   "diagram": "RL schematic and i(t) plot"
+  },
+  {
+   "id": "u16-routine-series-rlc",
+   "unit": 16,
+   "role": "routine",
+   "text": "A series circuit has a 30 Ω resistor, a 0.2 H inductor and a 50 µF capacitor, driven by a 120 V (rms) source at 60 Hz. Find the inductive and capacitive reactances, the impedance, the rms current, and the phase angle of the current relative to the source voltage.",
+   "givens": {
+    "R": 30,
+    "L": 0.2,
+    "C": 5e-05,
+    "f": 60,
+    "V": 120
+   },
+   "answers": [
+    {
+     "name": "inductive reactance",
+     "unit": "Ω",
+     "formula": "2*pi*f*L",
+     "value": 75.4
+    },
+    {
+     "name": "capacitive reactance",
+     "unit": "Ω",
+     "formula": "1/(2*pi*f*C)",
+     "value": 53.05
+    },
+    {
+     "name": "impedance",
+     "unit": "Ω",
+     "formula": "sqrt(R**2+(2*pi*f*L-1/(2*pi*f*C))**2)",
+     "value": 37.41
+    },
+    {
+     "name": "rms current",
+     "unit": "A",
+     "formula": "V/sqrt(R**2+(2*pi*f*L-1/(2*pi*f*C))**2)",
+     "value": 3.208
+    },
+    {
+     "name": "phase angle (voltage leads current)",
+     "unit": "°",
+     "formula": "deg(atan((2*pi*f*L-1/(2*pi*f*C))/R))",
+     "value": 36.68
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "resistor symbol",
+    "inductor symbol",
+    "capacitor symbol",
+    "source symbol"
+   ],
+   "diagram": "series RLC schematic"
+  },
+  {
+   "id": "u16-twist-resonance",
+   "unit": 16,
+   "role": "twist",
+   "text": "A series circuit has a 30 Ω resistor, a 0.2 H inductor and a 50 µF capacitor, driven by a 120 V (rms) source whose frequency is tuned to resonance. Find the resonant frequency, the rms current at resonance, and the quality factor.",
+   "givens": {
+    "R": 30,
+    "L": 0.2,
+    "C": 5e-05,
+    "V": 120
+   },
+   "answers": [
+    {
+     "name": "resonant frequency",
+     "unit": "Hz",
+     "formula": "1/(2*pi*sqrt(L*C))",
+     "value": 50.33
+    },
+    {
+     "name": "current at resonance",
+     "unit": "A",
+     "formula": "V/R",
+     "value": 4.0
+    },
+    {
+     "name": "quality factor",
+     "unit": "",
+     "formula": "sqrt(L/C)/R",
+     "value": 2.108
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "plotted curve"
+   ],
+   "diagram": "series RLC schematic and a current-vs-frequency curve"
+  },
+  {
+   "id": "u16-new-phasors",
+   "unit": 16,
+   "role": "new-shape",
+   "text": "A series circuit has a 30 Ω resistor, a 0.2 H inductor and a 50 µF capacitor, driven at 60 Hz by a 120 V (rms) source. Draw the phasor diagram of the voltages and find the rms voltage across the resistor, the inductor and the capacitor.",
+   "givens": {
+    "R": 30,
+    "L": 0.2,
+    "C": 5e-05,
+    "f": 60,
+    "V": 120
+   },
+   "answers": [
+    {
+     "name": "resistor voltage",
+     "unit": "V",
+     "formula": "V/sqrt(R**2+(2*pi*f*L-1/(2*pi*f*C))**2)*R",
+     "value": 96.24
+    },
+    {
+     "name": "inductor voltage",
+     "unit": "V",
+     "formula": "V/sqrt(R**2+(2*pi*f*L-1/(2*pi*f*C))**2)*2*pi*f*L",
+     "value": 241.9
+    },
+    {
+     "name": "capacitor voltage",
+     "unit": "V",
+     "formula": "V/sqrt(R**2+(2*pi*f*L-1/(2*pi*f*C))**2)/(2*pi*f*C)",
+     "value": 170.2
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "phasor arrows",
+    "angle arcs"
+   ],
+   "diagram": "phasor diagram, rotating with time"
+  },
+  {
+   "id": "u17-routine-wave-relations",
+   "unit": 17,
+   "role": "routine",
+   "text": "A radio wave has a frequency of 100 MHz and an electric-field amplitude of 300 V/m. Find its wavelength in vacuum and the amplitude of its magnetic field.",
+   "givens": {
+    "f": 100000000.0,
+    "E0": 300
+   },
+   "answers": [
+    {
+     "name": "wavelength",
+     "unit": "m",
+     "formula": "c/f",
+     "value": 2.998
+    },
+    {
+     "name": "magnetic field amplitude",
+     "unit": "T",
+     "formula": "E0/c",
+     "value": 1.001e-06
+    }
+   ],
+   "dynamic": true,
+   "needs": [
+    "sine curves",
+    "axes"
+   ],
+   "diagram": "E and B fields of a travelling wave"
+  },
+  {
+   "id": "u17-twist-malus",
+   "unit": 17,
+   "role": "twist",
+   "text": "Unpolarized light of intensity 100 W/m² passes through three polarizers whose transmission axes are at 0°, 30° and 90° to the vertical, in that order. Find the intensity after each polarizer.",
+   "givens": {
+    "I0": 100
+   },
+   "answers": [
+    {
+     "name": "after the first polarizer",
+     "unit": "W/m²",
+     "formula": "I0/2",
+     "value": 50.0
+    },
+    {
+     "name": "after the second polarizer",
+     "unit": "W/m²",
+     "formula": "I0/2*cos(rad(30))**2",
+     "value": 37.5
+    },
+    {
+     "name": "after the third polarizer",
+     "unit": "W/m²",
+     "formula": "I0/2*cos(rad(30))**2*cos(rad(60))**2",
+     "value": 9.375
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "polarizer symbol",
+    "ray"
+   ],
+   "diagram": "light passing through three polarizers"
+  },
+  {
+   "id": "u17-new-brewster",
+   "unit": 17,
+   "role": "new-shape",
+   "text": "Light in air strikes a flat glass surface (refractive index 1.50) at the angle at which the reflected light is completely polarized. Find that angle of incidence and the angle of refraction.",
+   "givens": {
+    "n2": 1.5
+   },
+   "answers": [
+    {
+     "name": "Brewster angle",
+     "unit": "°",
+     "formula": "deg(atan(n2))",
+     "value": 56.31
+    },
+    {
+     "name": "angle of refraction",
+     "unit": "°",
+     "formula": "90-deg(atan(n2))",
+     "value": 33.69
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "interface",
+    "rays",
+    "polarization symbols"
+   ],
+   "diagram": "ray hitting glass, reflected and refracted rays at 90° to each other"
+  },
+  {
+   "id": "u18-routine-lens",
+   "unit": 18,
+   "role": "routine",
+   "text": "An object is placed 25 cm in front of a thin converging lens of focal length 10 cm. Find the image distance and the magnification, and say whether the image is real or virtual.",
+   "givens": {
+    "f": 10,
+    "d_o": 25
+   },
+   "answers": [
+    {
+     "name": "image distance",
+     "unit": "cm",
+     "formula": "1/(1/f-1/d_o)",
+     "value": 16.67
+    },
+    {
+     "name": "magnification",
+     "unit": "",
+     "formula": "-(1/(1/f-1/d_o))/d_o",
+     "value": -0.6667
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "lens",
+    "rays"
+   ],
+   "diagram": "ray diagram: lens, object, image"
+  },
+  {
+   "id": "u18-twist-refraction",
+   "unit": 18,
+   "role": "twist",
+   "text": "Light travels from glass (refractive index 1.50) toward air. Find the critical angle for total internal reflection. Then find the angle of refraction for a ray in air striking the glass at 30° to the normal.",
+   "givens": {
+    "n": 1.5
+   },
+   "answers": [
+    {
+     "name": "critical angle",
+     "unit": "°",
+     "formula": "deg(asin(1/n))",
+     "value": 41.81
+    },
+    {
+     "name": "angle of refraction in the glass",
+     "unit": "°",
+     "formula": "deg(asin(sin(rad(30))/n))",
+     "value": 19.47
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "interface",
+    "rays",
+    "angle arcs"
+   ],
+   "diagram": "ray at a glass–air interface with angles"
+  },
+  {
+   "id": "u18-new-mirror",
+   "unit": 18,
+   "role": "new-shape",
+   "text": "An object is 30 cm in front of a concave spherical mirror of radius of curvature 40 cm. Find the focal length, the image distance, and the magnification. Draw the principal rays.",
+   "givens": {
+    "Rc": 40,
+    "d_o": 30
+   },
+   "answers": [
+    {
+     "name": "focal length",
+     "unit": "cm",
+     "formula": "Rc/2",
+     "value": 20.0
+    },
+    {
+     "name": "image distance",
+     "unit": "cm",
+     "formula": "1/(1/(Rc/2)-1/d_o)",
+     "value": 60.0
+    },
+    {
+     "name": "magnification",
+     "unit": "",
+     "formula": "-(1/(1/(Rc/2)-1/d_o))/d_o",
+     "value": -2.0
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "mirror",
+    "rays"
+   ],
+   "diagram": "ray diagram with a curved mirror"
+  },
+  {
+   "id": "u19-routine-double-slit",
+   "unit": 19,
+   "role": "routine",
+   "text": "Light of wavelength 600 nm illuminates two slits 0.20 mm apart. The screen is 2.0 m away. Find the spacing between adjacent bright fringes and the position of the third bright fringe from the centre.",
+   "givens": {
+    "lam": 6e-07,
+    "d": 0.0002,
+    "L": 2.0
+   },
+   "answers": [
+    {
+     "name": "fringe spacing",
+     "unit": "m",
+     "formula": "lam*L/d",
+     "value": 0.006
+    },
+    {
+     "name": "position of the third bright fringe",
+     "unit": "m",
+     "formula": "3*lam*L/d",
+     "value": 0.018
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "slits",
+    "intensity curve"
+   ],
+   "diagram": "slits, screen, and an intensity pattern"
+  },
+  {
+   "id": "u19-twist-single-slit",
+   "unit": 19,
+   "role": "twist",
+   "text": "Light of wavelength 500 nm passes through a single slit 0.10 mm wide onto a screen 1.5 m away. Find the distance from the centre to the first dark fringe and the width of the central bright maximum.",
+   "givens": {
+    "lam": 5e-07,
+    "a": 0.0001,
+    "L": 1.5
+   },
+   "answers": [
+    {
+     "name": "first dark fringe",
+     "unit": "m",
+     "formula": "lam*L/a",
+     "value": 0.0075
+    },
+    {
+     "name": "width of the central maximum",
+     "unit": "m",
+     "formula": "2*lam*L/a",
+     "value": 0.015
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "slit",
+    "intensity curve"
+   ],
+   "diagram": "slit, screen, and a diffraction intensity curve"
+  },
+  {
+   "id": "u19-new-thin-film",
+   "unit": 19,
+   "role": "new-shape",
+   "text": "A soap film (refractive index 1.33) in air is illuminated at normal incidence by light of wavelength 550 nm. Find the wavelength inside the film and the minimum nonzero film thickness for which the reflected light is brightest.",
+   "givens": {
+    "n": 1.33,
+    "lam": 5.5e-07
+   },
+   "answers": [
+    {
+     "name": "wavelength in the film",
+     "unit": "m",
+     "formula": "lam/n",
+     "value": 4.135e-07
+    },
+    {
+     "name": "minimum thickness for constructive reflection",
+     "unit": "m",
+     "formula": "lam/(4*n)",
+     "value": 1.034e-07
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "film layers",
+    "rays",
+    "intensity curve"
+   ],
+   "diagram": "film with two reflected rays and a reflectance curve"
+  },
+  {
+   "id": "u20-routine-photoelectric",
+   "unit": 20,
+   "role": "routine",
+   "text": "Light of wavelength 400 nm falls on a metal with a work function of 2.3 eV. Find the photon energy, the maximum kinetic energy of the emitted electrons, and the cutoff wavelength.",
+   "givens": {
+    "lam": 400,
+    "W": 2.3
+   },
+   "answers": [
+    {
+     "name": "photon energy",
+     "unit": "eV",
+     "formula": "hc_eV_nm/lam",
+     "value": 3.1
+    },
+    {
+     "name": "maximum kinetic energy",
+     "unit": "eV",
+     "formula": "hc_eV_nm/lam-W",
+     "value": 0.7996
+    },
+    {
+     "name": "cutoff wavelength",
+     "unit": "nm",
+     "formula": "hc_eV_nm/W",
+     "value": 539.1
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "energy bars"
+   ],
+   "diagram": "photon, metal surface, ejected electron, energy bar"
+  },
+  {
+   "id": "u20-twist-de-broglie",
+   "unit": 20,
+   "role": "twist",
+   "text": "An electron is accelerated from rest through a potential difference of 150 V. Find its speed and its de Broglie wavelength.",
+   "givens": {
+    "V": 150
+   },
+   "answers": [
+    {
+     "name": "speed",
+     "unit": "m/s",
+     "formula": "sqrt(2*e*V/m_e)",
+     "value": 7264000.0
+    },
+    {
+     "name": "de Broglie wavelength",
+     "unit": "m",
+     "formula": "h/sqrt(2*m_e*e*V)",
+     "value": 1.001e-10
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "plates",
+    "wave marks"
+   ],
+   "diagram": "electron accelerated between plates with a wavelength mark"
+  },
+  {
+   "id": "u20-new-bohr",
+   "unit": 20,
+   "role": "new-shape",
+   "text": "A hydrogen atom drops from the n = 4 level to the n = 2 level. Using E_n = −13.6 eV / n², find the energy and wavelength of the emitted photon, and the number of different spectral lines possible for transitions among the first four levels.",
+   "givens": {},
+   "answers": [
+    {
+     "name": "photon energy",
+     "unit": "eV",
+     "formula": "13.6*(1/4-1/16)",
+     "value": 2.55
+    },
+    {
+     "name": "photon wavelength",
+     "unit": "nm",
+     "formula": "hc_eV_nm/(13.6*(1/4-1/16))",
+     "value": 486.2
+    },
+    {
+     "name": "number of spectral lines",
+     "unit": "",
+     "formula": "4*3/2",
+     "value": 6.0
+    }
+   ],
+   "dynamic": false,
+   "needs": [
+    "energy-level diagram",
+    "arrows"
+   ],
+   "diagram": "energy-level diagram with transition arrows"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "dc_source",
+  "description": "A DC voltage source (battery) drawn as a battery symbol with a voltage label.",
+  "args": [
+    {
+      "name": "center",
+      "type": "vec",
+      "description": "Center of the battery symbol"
+    },
+    {
+      "name": "radius",
+      "type": "number",
+      "description": "Radius of the battery symbol",
+      "default": 10
+    }
+  ],
+  "anchorsSrc": "(args) => ({ center: { x: args.center.x, y: args.center.y }, top: { x: args.center.x, y: args.center.y + args.radius }, bottom: { x: args.center.x, y: args.center.y - args.radius } })",
+  "expandSrc": "(args) => {\n        const r = args.radius;\n        const cx = args.center.x;\n        const cy = args.center.y;\n        return [\n          { kind: 'circle', center: { x: cx, y: cy }, r: r, id: 'dc_outer' },\n          { kind: 'line', from: { x: cx - r*0.6, y: cy }, to: { x: cx + r*0.6, y: cy } },\n          { kind: 'text', at: { x: cx, y: cy - r*0.3 }, content: 'DC' }\n        ];\n      }"
+}

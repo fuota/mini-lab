@@ -1,0 +1,265 @@
+{
+  "key": "converging_lens_image|focal_length,object_distance,object_height|static",
+  "module": {
+    "kind": "converging_lens_image",
+    "params": [
+      {
+        "name": "object_distance",
+        "label": "Object distance d_o",
+        "min": 11,
+        "max": 100,
+        "default": 25,
+        "step": 1,
+        "unit": "cm"
+      },
+      {
+        "name": "focal_length",
+        "label": "Focal length f",
+        "min": 2,
+        "max": 50,
+        "default": 10,
+        "step": 1,
+        "unit": "cm"
+      },
+      {
+        "name": "object_height",
+        "label": "Object height h_o",
+        "min": 1,
+        "max": 20,
+        "default": 5,
+        "step": 0.5,
+        "unit": "cm"
+      }
+    ],
+    "solveSrc": "(p) => { const d_o = p.object_distance; const f = p.focal_length; const h_o = p.object_height; const d_i = (d_o * f) / (d_o - f); const m = -d_i / d_o; const h_i = m * h_o; const isReal = d_i > 0; return { object_distance_value: d_o, focal_length_value: f, object_height_value: h_o, image_distance: d_i, magnification: m, image_height: h_i, is_real: isReal, image_type: isReal ? 'real' : 'virtual' }; }",
+    "renderSrc": "(p, derived, view, state) => { const cmds = []; const axisY = 45; const lensX = 50; const f = derived.focal_length_value; const d_o = derived.object_distance_value; const h_o = derived.object_height_value; const d_i = derived.image_distance; const h_i = derived.image_height; const maxDist = Math.max(d_o, Math.abs(d_i), f, 1); const scaleX = 38 / maxDist; const maxH = Math.max(h_o, Math.abs(h_i), 1); const scaleY = 22 / maxH; const objX = lensX - d_o * scaleX; const imgX = lensX + d_i * scaleX; const fLeftX = lensX - f * scaleX; const fRightX = lensX + f * scaleX; const objTipY = axisY + h_o * scaleY; const imgTipY = axisY + h_i * scaleY; cmds.push({ kind: 'line', from: { x: 4, y: axisY }, to: { x: 96, y: axisY } }); cmds.push({ kind: 'use', primitive: 'converging_lens', args: { center: { x: lensX, y: axisY }, height: 48 }, id: 'lens' }); cmds.push({ kind: 'line', from: { x: fLeftX, y: axisY - 2 }, to: { x: fLeftX, y: axisY + 2 } }); cmds.push({ kind: 'line', from: { x: fRightX, y: axisY - 2 }, to: { x: fRightX, y: axisY + 2 } }); cmds.push({ kind: 'text', at: { x: fLeftX, y: axisY - 5 }, content: 'F' }); cmds.push({ kind: 'text', at: { x: fRightX, y: axisY - 5 }, content: 'F\\u2032' }); cmds.push({ kind: 'line', from: { x: objX, y: axisY }, to: { x: objX, y: objTipY } }); cmds.push({ kind: 'text', at: { x: objX, y: objTipY + 2 }, content: 'h_o = ' + h_o.toFixed(1) + ' cm' }); cmds.push({ kind: 'line', from: { x: imgX, y: axisY }, to: { x: imgX, y: imgTipY } }); cmds.push({ kind: 'text', at: { x: imgX, y: imgTipY - 4 }, content: 'h_i = ' + h_i.toFixed(1) + ' cm' }); const rayEndX = lensX + Math.abs(d_i) * scaleX; cmds.push({ kind: 'polyline', points: [{ x: objX, y: objTipY }, { x: lensX, y: objTipY }, { x: rayEndX, y: imgTipY }], closed: false, id: 'ray_1' }); const ray2EndX = lensX + Math.abs(d_i) * scaleX; cmds.push({ kind: 'polyline', points: [{ x: objX, y: objTipY }, { x: lensX, y: axisY }, { x: ray2EndX, y: axisY + (axisY - objTipY) / (lensX - objX) * (ray2EndX - lensX) }], closed: false, id: 'ray_2' }); cmds.push({ kind: 'text', at: { x: (objX + lensX) / 2, y: axisY - 6 }, content: 'd_o = ' + d_o.toFixed(1) + ' cm' }); cmds.push({ kind: 'text', at: { x: (lensX + imgX) / 2, y: axisY - 9 }, content: 'd_i = ' + d_i.toFixed(1) + ' cm (' + derived.image_type + ')' }); cmds.push({ kind: 'text', at: { x: fRightX + 4, y: axisY + 6 }, content: 'f = ' + f.toFixed(1) + ' cm' }); cmds.push({ kind: 'text', at: { x: lensX, y: axisY + 27 }, content: 'm = ' + derived.magnification.toFixed(2) }); return cmds; }",
+    "formulasSrc": "(p, derived) => { const fnum = (x) => Number(x).toFixed(2); const out = []; out.push({ stepId: 'scene-setup', latex: 'd_o = ' + fnum(derived.object_distance_value) + '\\text{ cm},\\quad f = ' + fnum(derived.focal_length_value) + '\\text{ cm},\\quad h_o = ' + fnum(derived.object_height_value) + '\\text{ cm}', forces: [] }); out.push({ stepId: 'thin-lens-equation', latex: '\\frac{1}{f} = \\frac{1}{d_o} + \\frac{1}{d_i} \\;\\Rightarrow\\; d_i = \\frac{d_o f}{d_o - f} = \\frac{(' + fnum(derived.object_distance_value) + ')(' + fnum(derived.focal_length_value) + ')}{' + fnum(derived.object_distance_value) + ' - ' + fnum(derived.focal_length_value) + '} = ' + fnum(derived.image_distance) + '\\text{ cm}', forces: [] }); out.push({ stepId: 'magnification', latex: 'm = -\\frac{d_i}{d_o} = ' + fnum(derived.magnification) + ',\\quad h_i = m\\,h_o = ' + fnum(derived.image_height) + '\\text{ cm}', forces: [] }); out.push({ stepId: 'real-or-virtual', latex: 'd_i = ' + fnum(derived.image_distance) + '\\text{ cm} ' + (derived.image_distance > 0 ? '> 0' : '\\le 0') + ' \\Rightarrow \\text{' + derived.image_type + '}', forces: [] }); return out; }",
+    "steps": [
+      {
+        "id": "scene-setup",
+        "goal": "Draw the lens, principal axis, focal marks, object arrow and the two principal rays.",
+        "view": "scene",
+        "depends_on": [
+          "object_distance",
+          "focal_length",
+          "object_height"
+        ]
+      },
+      {
+        "id": "thin-lens-equation",
+        "goal": "Apply 1/f = 1/d_o + 1/d_i to compute the image distance d_i.",
+        "view": "scene",
+        "depends_on": [
+          "scene-setup"
+        ]
+      },
+      {
+        "id": "magnification",
+        "goal": "Compute the magnification m = -d_i/d_o and the image height, and locate the image arrow.",
+        "view": "scene",
+        "depends_on": [
+          "thin-lens-equation"
+        ]
+      },
+      {
+        "id": "real-or-virtual",
+        "goal": "Decide from the sign of d_i whether the image is real or virtual and state the result.",
+        "view": "scene",
+        "depends_on": [
+          "thin-lens-equation"
+        ]
+      }
+    ],
+    "quantities": [
+      {
+        "id": "object_arrow_len",
+        "label": "Object height h_o",
+        "derivedKey": "object_height_value",
+        "kind": "scalar",
+        "unit": "cm"
+      },
+      {
+        "id": "object_distance_marker",
+        "label": "d_o",
+        "derivedKey": "object_distance_value",
+        "kind": "scalar",
+        "unit": "cm"
+      },
+      {
+        "id": "focal_marker",
+        "label": "f",
+        "derivedKey": "focal_length_value",
+        "kind": "scalar",
+        "unit": "cm"
+      },
+      {
+        "id": "image_distance_marker",
+        "label": "d_i",
+        "derivedKey": "image_distance",
+        "kind": "scalar",
+        "unit": "cm"
+      },
+      {
+        "id": "magnification_label",
+        "label": "m",
+        "derivedKey": "magnification",
+        "kind": "scalar",
+        "unit": ""
+      }
+    ],
+    "primitives": [
+      "converging_lens"
+    ],
+    "freeBody": "point",
+    "checks": {
+      "testCases": [
+        {
+          "name": "stated case image distance",
+          "params": {
+            "object_distance": 25,
+            "focal_length": 10,
+            "object_height": 5
+          },
+          "expect": {
+            "image_distance": "1 / (1 / p.focal_length - 1 / p.object_distance)"
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "stated case magnification",
+          "params": {
+            "object_distance": 25,
+            "focal_length": 10,
+            "object_height": 5
+          },
+          "expect": {
+            "magnification": "-1 / (p.object_distance * (1 / p.focal_length - 1 / p.object_distance))"
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "stated case image height",
+          "params": {
+            "object_distance": 25,
+            "focal_length": 10,
+            "object_height": 5
+          },
+          "expect": {
+            "image_height": "-p.object_height / (p.object_distance * (1 / p.focal_length - 1 / p.object_distance))"
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "stated case real",
+          "params": {
+            "object_distance": 25,
+            "focal_length": 10,
+            "object_height": 5
+          },
+          "expect": {
+            "is_real": 1
+          }
+        },
+        {
+          "name": "modified distances",
+          "params": {
+            "object_distance": 40,
+            "focal_length": 15,
+            "object_height": 8
+          },
+          "expect": {
+            "image_distance": "1 / (1 / p.focal_length - 1 / p.object_distance)",
+            "magnification": "-1 / (p.object_distance * (1 / p.focal_length - 1 / p.object_distance))",
+            "is_real": 1
+          },
+          "tol": 0.000001
+        }
+      ],
+      "limitingCases": [
+        {
+          "name": "object near focal length gives large real image",
+          "params": {
+            "object_distance": 11,
+            "focal_length": 10,
+            "object_height": 5
+          },
+          "expect": {
+            "image_distance": "1 / (1 / p.focal_length - 1 / p.object_distance)",
+            "is_real": 1,
+            "magnification": "-1 / (p.object_distance * (1 / p.focal_length - 1 / p.object_distance))"
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "image distance small focal length far object",
+          "params": {
+            "object_distance": 100,
+            "focal_length": 2,
+            "object_height": 3
+          },
+          "expect": {
+            "image_distance": "1 / (1 / p.focal_length - 1 / p.object_distance)",
+            "is_real": 1
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "symmetric distances at twice focal length",
+          "params": {
+            "object_distance": 20,
+            "focal_length": 10,
+            "object_height": 4
+          },
+          "expect": {
+            "magnification": "-1",
+            "image_height": "-p.object_height",
+            "image_distance": "p.object_distance"
+          },
+          "tol": 0.000001
+        }
+      ],
+      "initialConditions": [],
+      "derivatives": [],
+      "proportionalities": [
+        {
+          "name": "image height proportional to object height",
+          "param": "object_height",
+          "key": "image_height",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        }
+      ],
+      "directions": [],
+      "analytic": [],
+      "invariants": [
+        {
+          "name": "thin lens equation",
+          "description": "1/f = 1/d_o + 1/d_i",
+          "src": "(p, d) => Math.abs(1 / p.focal_length - 1 / p.object_distance - 1 / d.image_distance) / (1 / p.focal_length)",
+          "tol": 1e-9
+        },
+        {
+          "name": "magnification relation",
+          "description": "m = -d_i/d_o",
+          "src": "(p, d) => Math.abs(d.magnification + d.image_distance / p.object_distance)",
+          "tol": 1e-9
+        },
+        {
+          "name": "real sign",
+          "description": "is_real equals (d_i > 0)",
+          "src": "(p, d) => (d.is_real === (d.image_distance > 0)) ? 0 : 1",
+          "tol": 1e-12
+        }
+      ]
+    }
+  },
+  "primitiveDefs": [],
+  "provenance": {
+    "problem": "An object is placed 25 cm in front of a thin converging lens of focal length 10 cm. Find the image distance and the magnification, and say whether the image is real or virtual.",
+    "storedAt": "2026-12-09T07:12:35.586Z",
+    "attemptsToValid": 3,
+    "promptHash": "3dc57da8"
+  }
+}

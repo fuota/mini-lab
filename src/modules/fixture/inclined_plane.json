@@ -1,0 +1,261 @@
+{
+  "kind": "inclined_plane",
+  "params": [
+    {
+      "name": "m",
+      "label": "Mass",
+      "min": 0,
+      "max": 50,
+      "default": 5,
+      "step": 0.1,
+      "unit": "kg"
+    },
+    {
+      "name": "theta",
+      "label": "Incline angle",
+      "min": 0,
+      "max": 80,
+      "default": 30,
+      "step": 1,
+      "unit": "°"
+    },
+    {
+      "name": "mu",
+      "label": "Friction coefficient",
+      "min": 0,
+      "max": 1,
+      "default": 0.3,
+      "step": 0.01,
+      "unit": ""
+    }
+  ],
+  "solveSrc": "(p) => { const g = 9.81; const theta = p.theta * Math.PI/180; const sin = Math.sin(theta), cos = Math.cos(theta); const weight = p.m * g; const normal = weight * cos; const gravityParallel = weight * sin; const maxStaticFriction = p.mu * normal; const slides = (Math.tan(theta) > p.mu); let friction, acceleration; if (!slides) { friction = gravityParallel; acceleration = 0; } else { friction = maxStaticFriction; acceleration = g * (sin - p.mu * cos); } return { g, weight, normal, friction, acceleration, slides, theta: p.theta, mu: p.mu, m: p.m, gravityParallel, gravityPerp: normal }; }",
+  "renderSrc": "(p, d, view, state) => { const scale = 0.6; const deg = Math.PI/180; const rad = d.theta * deg; const sin = Math.sin(rad), cos = Math.cos(rad); const commands = []; const L = 60; const baseX = 50 - (L * cos) / 2, baseY = 50 - (L * sin) / 2; const topX = baseX + L*cos, topY = baseY + L*sin; const blockSize = 8; const blockOffset = state && typeof state.s === 'number' ? 38 - 18 * Math.min(1, state.s / 2) : 38; const blockCenterX = baseX + blockOffset*cos + (blockSize/2)*sin; const blockCenterY = baseY + blockOffset*sin - (blockSize/2)*cos; const arrowScale = d.weight > 0 ? (12 + 20 * Math.min(1, d.weight / (50 * 9.81))) / d.weight : 0; const gravityLen = d.weight * arrowScale; const normalLen = d.normal * arrowScale; const frictionLen = d.friction * arrowScale; const gravityDir = { x: 0, y: -1 }; const normalDir = { x: -sin, y: cos }; let frictionDir; frictionDir = { x: cos, y: sin }; let origin, normalOrigin, frictionOrigin; if (view === 'scene') { origin = { x: blockCenterX, y: blockCenterY }; normalOrigin = { x: blockCenterX, y: blockCenterY }; frictionOrigin = { x: blockCenterX, y: blockCenterY }; } else if (view === 'fbd') { origin = { x: 50, y: 50 }; normalOrigin = origin; frictionOrigin = origin; } else if (view === 'components') { origin = { x: 50, y: 50 }; normalOrigin = origin; frictionOrigin = origin; } else { origin = { x: 50, y: 50 }; normalOrigin = origin; frictionOrigin = origin; } commands.push({ kind: 'arrow', from: origin, to: { x: origin.x + gravityDir.x * gravityLen, y: origin.y + gravityDir.y * gravityLen }, color: 'red', label: `W = ${d.weight.toFixed(2)} N`, id: 'force-gravity' }); commands.push({ kind: 'arrow', from: normalOrigin, to: { x: normalOrigin.x + normalDir.x * normalLen, y: normalOrigin.y + normalDir.y * normalLen }, color: 'blue', label: `N = ${d.normal.toFixed(2)} N`, id: 'force-normal' }); commands.push({ kind: 'arrow', from: frictionOrigin, to: { x: frictionOrigin.x + frictionDir.x * frictionLen, y: frictionOrigin.y + frictionDir.y * frictionLen }, color: 'green', label: `f = ${d.friction.toFixed(2)} N`, id: 'force-friction' }); if (view === 'components') { const parallelLen = d.gravityParallel * arrowScale; const perpLen = d.gravityPerp * arrowScale; const originComp = origin; const parallelDir = { x: -cos, y: -sin }; const perpDir = { x: sin, y: -cos }; commands.push({ kind: 'arrow', from: originComp, to: { x: originComp.x + parallelDir.x * parallelLen, y: originComp.y + parallelDir.y * parallelLen }, color: 'purple', label: `mg sinθ = ${d.gravityParallel.toFixed(2)} N`, id: 'force-gravity-parallel' }); commands.push({ kind: 'arrow', from: originComp, to: { x: originComp.x + perpDir.x * perpLen, y: originComp.y + perpDir.y * perpLen }, color: 'orange', label: `mg cosθ = ${d.gravityPerp.toFixed(2)} N`, id: 'force-gravity-perp' }); } if (view === 'scene') { commands.push({ kind: 'polygon', points: [ { x: baseX, y: baseY }, { x: topX, y: topY }, { x: topX, y: baseY } ], fill: '#e0e0e0', id: 'incline' }); commands.push({ kind: 'rect', center: { x: blockCenterX, y: blockCenterY }, w: blockSize, h: blockSize, rotation: d.theta, id: 'block' }); commands.push({ kind: 'angleArc', at: { x: baseX, y: baseY }, startDeg: 0, endDeg: d.theta, label: `θ = ${d.theta}°` }); } if (view === 'fbd') { const o = { x: 50, y: 50 }, A = 28; commands.push({ kind: 'line', from: { x: o.x - A, y: o.y }, to: { x: o.x + A, y: o.y }, dashed: true }); commands.push({ kind: 'line', from: { x: o.x, y: o.y - A }, to: { x: o.x, y: o.y + A }, dashed: true }); commands.push({ kind: 'text', at: { x: o.x + A + 1, y: o.y - 1 }, content: 'x' }); commands.push({ kind: 'text', at: { x: o.x + 1, y: o.y + A + 1 }, content: 'y' }); } if (view === 'components') { const o = { x: 50, y: 50 }, A = 28; commands.push({ kind: 'line', from: { x: o.x - A * cos, y: o.y - A * sin }, to: { x: o.x + A * cos, y: o.y + A * sin }, dashed: true }); commands.push({ kind: 'line', from: { x: o.x + A * sin, y: o.y - A * cos }, to: { x: o.x - A * sin, y: o.y + A * cos }, dashed: true }); commands.push({ kind: 'text', at: { x: o.x + (A + 1) * cos, y: o.y + (A + 1) * sin }, content: \"x' (along slope)\" }); commands.push({ kind: 'text', at: { x: o.x - (A + 1) * sin, y: o.y + (A + 1) * cos }, content: \"y' (normal)\" }); } return commands; }",
+  "formulasSrc": "(p, d) => { const stepId1 = 'setup'; const stepId2 = 'weight'; const stepId3 = 'normal-force'; const stepId4 = 'friction'; const stepId5 = 'resolve-weight'; const stepId6 = 'net-force-acceleration'; const formulas = []; formulas.push({ stepId: stepId1, latex: `\\\\theta = ${d.theta.toFixed(1)}^\\\\circ, \\\\quad m = ${d.m.toFixed(1)}\\\\, \\\\text{kg}`, forces: [] }); formulas.push({ stepId: stepId2, latex: `W = mg = ${d.weight.toFixed(2)}\\\\, \\\\text{N}`, forces: ['force-gravity'] }); formulas.push({ stepId: stepId3, latex: `N = mg \\\\cos\\\\theta = ${d.normal.toFixed(2)}\\\\, \\\\text{N}`, forces: ['force-normal'] }); formulas.push({ stepId: stepId4, latex: d.slides ? `f = \\\\mu N = ${d.mu.toFixed(2)} \\\\times ${d.normal.toFixed(2)} = ${d.friction.toFixed(2)}\\\\, \\\\text{N}` : `f = mg \\\\sin\\\\theta = ${d.friction.toFixed(2)}\\\\, \\\\text{N} \\\\;(\\\\text{static: } \\\\tan\\\\theta \\\\le \\\\mu)`, forces: ['force-friction'] }); formulas.push({ stepId: stepId5, latex: `mg \\\\sin\\\\theta = ${d.gravityParallel.toFixed(2)}\\\\, \\\\text{N}, \\\\quad mg \\\\cos\\\\theta = ${d.gravityPerp.toFixed(2)}\\\\, \\\\text{N}`, forces: ['force-gravity-parallel', 'force-gravity-perp'] }); formulas.push({ stepId: stepId6, latex: `F_{\\\\text{net}} = mg \\\\sin\\\\theta - f = ${(d.gravityParallel - d.friction).toFixed(2)}\\\\, \\\\text{N}, \\\\quad a = ${d.acceleration.toFixed(2)}\\\\, \\\\text{m/s}^2`, forces: [] }); return formulas; }",
+  "simulateSrc": "(p, d) => { const slopeLength = 2; if (!d.slides) { return { moves: false, reason: `tan θ = ${Math.tan(d.theta * Math.PI/180).toFixed(2)} ≤ μ = ${d.mu.toFixed(2)}, so the block does not slide.`, duration: 0, dt: 1, signals: { s: [0], v: [0] } }; } const a = d.acceleration; const time = Math.sqrt(2 * slopeLength / a); const n = 50; const dt = time / n; const s = [], v = []; for (let i = 0; i <= n; i++) { const t = i * dt; s.push(0.5 * a * t * t); v.push(a * t); } return { moves: true, duration: time, dt, signals: { s, v }, events: [{ t: time, name: 'reaches bottom' }] }; }",
+  "steps": [
+    {
+      "id": "setup",
+      "goal": "Understand the physical setup: a block on a rough incline with angle θ.",
+      "view": "scene",
+      "depends_on": [
+        "m",
+        "theta",
+        "mu"
+      ]
+    },
+    {
+      "id": "weight",
+      "goal": "Identify the weight force W = mg acting vertically downward.",
+      "view": "fbd",
+      "depends_on": [
+        "setup",
+        "m"
+      ]
+    },
+    {
+      "id": "normal-force",
+      "goal": "Find the normal force N = mg cosθ perpendicular to the incline.",
+      "view": "fbd",
+      "depends_on": [
+        "weight",
+        "theta"
+      ]
+    },
+    {
+      "id": "friction",
+      "goal": "Determine the friction force f opposing the tendency of motion.",
+      "view": "fbd",
+      "depends_on": [
+        "normal-force",
+        "mu",
+        "theta"
+      ]
+    },
+    {
+      "id": "resolve-weight",
+      "goal": "Resolve the weight into components parallel and perpendicular to the incline.",
+      "view": "components",
+      "depends_on": [
+        "weight",
+        "theta"
+      ]
+    },
+    {
+      "id": "net-force-acceleration",
+      "goal": "Find the net force along the incline and the resulting acceleration.",
+      "view": "components",
+      "depends_on": [
+        "resolve-weight",
+        "friction"
+      ]
+    }
+  ],
+  "quantities": [
+    {
+      "id": "force-gravity",
+      "label": "Weight",
+      "derivedKey": "weight",
+      "kind": "vector",
+      "unit": "N"
+    },
+    {
+      "id": "force-normal",
+      "label": "Normal force",
+      "derivedKey": "normal",
+      "kind": "vector",
+      "unit": "N"
+    },
+    {
+      "id": "force-friction",
+      "label": "Friction",
+      "derivedKey": "friction",
+      "kind": "vector",
+      "unit": "N"
+    },
+    {
+      "id": "force-gravity-parallel",
+      "label": "Weight component along slope",
+      "derivedKey": "gravityParallel",
+      "kind": "vector",
+      "unit": "N"
+    },
+    {
+      "id": "force-gravity-perp",
+      "label": "Weight component into surface",
+      "derivedKey": "gravityPerp",
+      "kind": "vector",
+      "unit": "N"
+    }
+  ],
+  "primitives": [],
+  "checks": {
+    "testCases": [
+      {
+        "name": "5 kg, 30°, μ=0.3 (the problem text)",
+        "params": {
+          "m": 5,
+          "theta": 30,
+          "mu": 0.3
+        },
+        "expect": {
+          "normal": 42.479,
+          "friction": 12.744,
+          "acceleration": 2.3562
+        },
+        "tol": 0.001
+      }
+    ],
+    "limitingCases": [
+      {
+        "name": "μ=0: frictionless, a = g sinθ",
+        "params": {
+          "m": 5,
+          "theta": 30,
+          "mu": 0
+        },
+        "expect": {
+          "friction": 0,
+          "acceleration": 4.905
+        },
+        "tol": 0.001
+      }
+    ],
+    "invariants": [
+      {
+        "name": "Newton's 2nd law along the slope",
+        "description": "m·a = mg sinθ − f (static: mg sinθ = f)",
+        "src": "(p, d) => d.slides ? p.m * d.acceleration - (d.gravityParallel - d.friction) : d.gravityParallel - d.friction",
+        "tol": 1e-06
+      }
+    ],
+    "initialConditions": [
+      {
+        "name": "starts at the top, at rest",
+        "params": {
+          "m": 5,
+          "theta": 30,
+          "mu": 0.3
+        },
+        "signals": {
+          "s": 0,
+          "v": 0
+        }
+      }
+    ],
+    "derivatives": [
+      {
+        "name": "v is ds/dt",
+        "of": "s",
+        "signal": "v",
+        "tol": 0.001
+      }
+    ],
+    "analytic": [
+      {
+        "name": "s = ½ a t²",
+        "signal": "s",
+        "src": "(p, d, times) => d.slides ? times.map((t) => 0.5 * d.acceleration * t * t) : null",
+        "tol": 1e-09
+      },
+      {
+        "name": "v = a t",
+        "signal": "v",
+        "src": "(p, d, times) => d.slides ? times.map((t) => d.acceleration * t) : null",
+        "tol": 1e-09
+      }
+    ],
+    "proportionalities": [
+      {
+        "name": "weight is proportional to mass",
+        "param": "m",
+        "key": "weight",
+        "exponent": 1
+      },
+      {
+        "name": "normal force is proportional to mass",
+        "param": "m",
+        "key": "normal",
+        "exponent": 1
+      }
+    ],
+    "directions": [
+      {
+        "name": "the weight points down",
+        "a": "force-gravity",
+        "b": "down",
+        "relation": "parallel",
+        "view": "scene",
+        "params": {},
+        "tolDeg": 10
+      },
+      {
+        "name": "the normal force is perpendicular to the friction force (both act at the surface)",
+        "a": "force-normal",
+        "b": "force-friction",
+        "relation": "perpendicular",
+        "view": "scene",
+        "params": {},
+        "tolDeg": 10
+      },
+      {
+        "name": "friction is opposite to the sliding motion",
+        "a": "force-friction",
+        "b": "motion",
+        "relation": "antiparallel",
+        "view": "scene",
+        "params": {},
+        "tolDeg": 10
+      },
+      {
+        "name": "the block slides down",
+        "a": "motion",
+        "b": "down",
+        "relation": "toward",
+        "view": "scene",
+        "params": {},
+        "tolDeg": 10
+      }
+    ]
+  }
+}

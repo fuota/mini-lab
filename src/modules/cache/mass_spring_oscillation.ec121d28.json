@@ -1,0 +1,373 @@
+{
+  "key": "mass_spring_oscillation|amplitude,k,mass|dynamic",
+  "module": {
+    "kind": "mass_spring_oscillation",
+    "params": [
+      {
+        "name": "mass",
+        "label": "Block mass",
+        "min": 0.2,
+        "max": 20,
+        "default": 2,
+        "step": 0.1,
+        "unit": "kg"
+      },
+      {
+        "name": "k",
+        "label": "Spring constant",
+        "min": 5,
+        "max": 500,
+        "default": 50,
+        "step": 1,
+        "unit": "N/m"
+      },
+      {
+        "name": "amplitude",
+        "label": "Initial displacement from equilibrium",
+        "min": 0,
+        "max": 1,
+        "default": 0.2,
+        "step": 0.01,
+        "unit": "m"
+      }
+    ],
+    "solveSrc": "(p) => { const mass = p.mass, k = p.k, amplitude = p.amplitude; const omega = Math.sqrt(k / mass); const period = 2 * Math.PI / omega; const v_max = amplitude * omega; const a_max = amplitude * k / mass; const frequency = 1 / period; const x0 = amplitude; const x = amplitude; const v = 0; const a = -k * amplitude / mass; const f_spring = k * Math.abs(x); return { omega, period, v_max, a_max, frequency, x0, x, v, a, f_spring }; }",
+    "renderSrc": "(p, derived, view, state) => { const scaleX = 30 / Math.max(p.amplitude, 0.01); const blockW = 10; const blockH = 8; const floorY = 30; const wallX = 8; const eqX = 45; let x = derived.x; if (state && state.x !== undefined) x = state.x; const blockCenterX = eqX + x * scaleX; const blockCenterY = floorY + blockH / 2; const blockLeft = blockCenterX - blockW / 2; const wallTopY = floorY + blockH; const wallBottomY = floorY; const springFrom = { x: wallX, y: floorY + blockH / 2 }; const springTo = { x: blockLeft, y: floorY + blockH / 2 }; const springCoils = 8; const springWidth = 4; const forceScale = 24 / Math.max(derived.f_spring, 1e-9); const forceMag = derived.f_spring * forceScale; const forceDir = (x > 0 ? -1 : (x < 0 ? 1 : 0)); const forceFrom = { x: blockCenterX, y: blockCenterY }; const forceTo = { x: blockCenterX + forceDir * forceMag, y: blockCenterY }; const cmds = []; cmds.push({ kind: 'rect', center: { x: 50, y: 25 }, w: 100, h: 1, rotation: 0, id: 'floor_rect' }); cmds.push({ kind: 'rect', center: { x: wallX, y: (wallTopY + wallBottomY) / 2 }, w: 3, h: blockH + 4, rotation: 0, id: 'wall_rect' }); cmds.push({ kind: 'use', primitive: 'spring', args: { from: springFrom, to: springTo, coils: springCoils, width: springWidth }, id: 'spring_use' }); cmds.push({ kind: 'rect', center: { x: blockCenterX, y: blockCenterY }, w: blockW, h: blockH, rotation: 0, id: 'block_rect' }); cmds.push({ kind: 'line', from: { x: eqX, y: 25 }, to: { x: eqX, y: 55 }, dashed: true }); cmds.push({ kind: 'text', at: { x: eqX, y: 57 }, content: 'equilibrium' }); cmds.push({ kind: 'arrow', from: forceFrom, to: forceTo, color: 'red', label: `F = ${derived.f_spring.toFixed(1)} N`, id: 'spring_force_arrow' }); cmds.push({ kind: 'text', at: { x: 10, y: 90 }, content: `omega = ${derived.omega.toFixed(2)} rad/s` }); cmds.push({ kind: 'text', at: { x: 10, y: 85 }, content: `T = ${derived.period.toFixed(2)} s` }); cmds.push({ kind: 'text', at: { x: 10, y: 80 }, content: `v_max = ${derived.v_max.toFixed(2)} m/s` }); cmds.push({ kind: 'text', at: { x: 10, y: 75 }, content: `a_max = ${derived.a_max.toFixed(2)} m/s^2` }); cmds.push({ kind: 'text', at: { x: 10, y: 70 }, content: `x = ${derived.x.toFixed(2)} m` }); return cmds; }",
+    "formulasSrc": "(p, derived) => { const { mass, k, amplitude } = p; const { omega, period, v_max, a_max, f_spring, x } = derived; const step1 = { stepId: 'identify-shm', latex: `\\\\text{SHM: } m=${mass.toFixed(2)}\\\\text{ kg},\\\\ k=${k.toFixed(2)}\\\\text{ N/m}`, forces: [] }; const step2 = { stepId: 'find-omega', latex: `\\\\omega = \\\\sqrt{\\\\frac{k}{m}} = \\\\sqrt{\\\\frac{${k.toFixed(2)}}{${mass.toFixed(2)}}} = ${omega.toFixed(2)}\\\\text{ rad/s}`, forces: [] }; const step3 = { stepId: 'find-period', latex: `T = \\\\frac{2\\\\pi}{\\\\omega} = \\\\frac{2\\\\pi}{${omega.toFixed(2)}} = ${period.toFixed(2)}\\\\text{ s}`, forces: [] }; const step4 = { stepId: 'find-vmax', latex: `v_{\\\\max} = A\\\\omega = ${amplitude.toFixed(2)}\\\\times${omega.toFixed(2)} = ${v_max.toFixed(2)}\\\\text{ m/s}`, forces: [] }; const step5 = { stepId: 'find-amax', latex: `a_{\\\\max} = A\\\\frac{k}{m} = ${amplitude.toFixed(2)}\\\\times\\\\frac{${k.toFixed(2)}}{${mass.toFixed(2)}} = ${a_max.toFixed(2)}\\\\text{ m/s}^2`, forces: [] }; const step6 = { stepId: 'energy-and-forces', latex: `F_{\\\\text{spring}} = k|x| = ${k.toFixed(2)}\\\\times${x.toFixed(2)} = ${f_spring.toFixed(2)}\\\\text{ N}`, forces: ['spring_force_arrow'] }; return [step1, step2, step3, step4, step5, step6]; }",
+    "simulateSrc": "(p, derived, opts) => { const amplitude = p.amplitude; const omega = derived.omega; const T = derived.period; if (amplitude === 0) { return { moves: false, reason: 'Block released at equilibrium with zero velocity remains at rest.', duration: 0, dt: 1, signals: { x: [0], v: [0] } }; } const duration = Math.min(2 * T, 10); const dt = (opts && opts.dt) ? opts.dt : T / 100; const N = Math.max(1, Math.round(duration / dt)); const actualDt = duration / N; const signals = { x: [], v: [] }; for (let i = 0; i <= N; i++) { const t = i * actualDt; const x = amplitude * Math.cos(omega * t); const v = -amplitude * omega * Math.sin(omega * t); signals.x.push(x); signals.v.push(v); } return { moves: true, duration, dt: actualDt, signals }; }",
+    "steps": [
+      {
+        "id": "identify-shm",
+        "goal": "Recognize that a block on a frictionless surface attached to an ideal spring executes simple harmonic motion with omega = sqrt(k/m).",
+        "view": "scene",
+        "depends_on": [
+          "mass",
+          "k"
+        ]
+      },
+      {
+        "id": "find-omega",
+        "goal": "Compute the angular frequency omega = sqrt(k/m) from the given mass and spring constant.",
+        "view": "scene",
+        "depends_on": [
+          "mass",
+          "k",
+          "identify-shm"
+        ]
+      },
+      {
+        "id": "find-period",
+        "goal": "Compute the period T = 2*pi/omega = 2*pi*sqrt(m/k) from the angular frequency.",
+        "view": "scene",
+        "depends_on": [
+          "find-omega"
+        ]
+      },
+      {
+        "id": "find-vmax",
+        "goal": "Use energy conservation to find the maximum speed v_max = A*omega at the equilibrium point.",
+        "view": "scene",
+        "depends_on": [
+          "amplitude",
+          "find-omega"
+        ]
+      },
+      {
+        "id": "find-amax",
+        "goal": "Use Newton's second law at maximum displacement to find a_max = A*k/m = A*omega^2.",
+        "view": "scene",
+        "depends_on": [
+          "amplitude",
+          "mass",
+          "k",
+          "find-omega"
+        ]
+      },
+      {
+        "id": "energy-and-forces",
+        "goal": "Relate the spring force arrow and the exchange of potential and kinetic energy over one full oscillation.",
+        "view": "scene",
+        "depends_on": [
+          "amplitude",
+          "find-vmax",
+          "find-amax"
+        ]
+      }
+    ],
+    "quantities": [
+      {
+        "id": "spring_force_arrow",
+        "label": "Spring force F = -kx",
+        "derivedKey": "f_spring",
+        "kind": "vector",
+        "unit": "N"
+      },
+      {
+        "id": "omega_label",
+        "label": "Angular frequency omega",
+        "derivedKey": "omega",
+        "kind": "scalar",
+        "unit": "rad/s"
+      },
+      {
+        "id": "period_label",
+        "label": "Period T",
+        "derivedKey": "period",
+        "kind": "scalar",
+        "unit": "s"
+      },
+      {
+        "id": "vmax_label",
+        "label": "Maximum speed v_max",
+        "derivedKey": "v_max",
+        "kind": "scalar",
+        "unit": "m/s"
+      },
+      {
+        "id": "amax_label",
+        "label": "Maximum acceleration a_max",
+        "derivedKey": "a_max",
+        "kind": "scalar",
+        "unit": "m/s^2"
+      },
+      {
+        "id": "x_label",
+        "label": "Displacement x",
+        "derivedKey": "x",
+        "kind": "scalar",
+        "unit": "m"
+      }
+    ],
+    "primitives": [
+      "spring"
+    ],
+    "checks": {
+      "testCases": [
+        {
+          "name": "angular frequency",
+          "params": {
+            "mass": 2,
+            "k": 50,
+            "amplitude": 0.2
+          },
+          "expect": {
+            "omega": 5
+          },
+          "tol": 1e-9
+        },
+        {
+          "name": "period",
+          "params": {
+            "mass": 2,
+            "k": 50,
+            "amplitude": 0.2
+          },
+          "expect": {
+            "period": 1.2566370614359172
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "maximum speed",
+          "params": {
+            "mass": 2,
+            "k": 50,
+            "amplitude": 0.2
+          },
+          "expect": {
+            "v_max": 1
+          },
+          "tol": 1e-9
+        },
+        {
+          "name": "maximum acceleration",
+          "params": {
+            "mass": 2,
+            "k": 50,
+            "amplitude": 0.2
+          },
+          "expect": {
+            "a_max": 5
+          },
+          "tol": 1e-9
+        },
+        {
+          "name": "frequency",
+          "params": {
+            "mass": 2,
+            "k": 50,
+            "amplitude": 0.2
+          },
+          "expect": {
+            "frequency": 0.7957747154594768
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "initial displacement",
+          "params": {
+            "mass": 2,
+            "k": 50,
+            "amplitude": 0.2
+          },
+          "expect": {
+            "x0": 0.2
+          },
+          "tol": 1e-9
+        },
+        {
+          "name": "omega independent of amplitude",
+          "params": {
+            "mass": 2,
+            "k": 50,
+            "amplitude": 0.8
+          },
+          "expect": {
+            "omega": 5
+          },
+          "tol": 1e-9
+        }
+      ],
+      "limitingCases": [
+        {
+          "name": "zero amplitude still gives omega",
+          "params": {
+            "mass": 2,
+            "k": 50,
+            "amplitude": 0
+          },
+          "expect": {
+            "omega": 5,
+            "v_max": 0,
+            "a_max": 0
+          },
+          "tol": 1e-9
+        },
+        {
+          "name": "minimum mass increases omega",
+          "params": {
+            "mass": 0.2,
+            "k": 50,
+            "amplitude": 0.2
+          },
+          "expect": {
+            "omega": 15.811388300841896
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "maximum k raises omega",
+          "params": {
+            "mass": 2,
+            "k": 500,
+            "amplitude": 0.2
+          },
+          "expect": {
+            "omega": 15.811388300841896
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "minimum k lowers omega",
+          "params": {
+            "mass": 2,
+            "k": 5,
+            "amplitude": 0.2
+          },
+          "expect": {
+            "omega": 1.5811388300841898
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "maximum mass lowers omega",
+          "params": {
+            "mass": 20,
+            "k": 50,
+            "amplitude": 0.2
+          },
+          "expect": {
+            "omega": 1.5811388300841898
+          },
+          "tol": 0.000001
+        }
+      ],
+      "initialConditions": [
+        {
+          "name": "displacement starts at amplitude",
+          "params": {
+            "amplitude": 0.2
+          },
+          "signals": {
+            "x": 0.2
+          },
+          "tol": 1e-9
+        },
+        {
+          "name": "velocity starts at rest",
+          "params": {
+            "amplitude": 0.2
+          },
+          "signals": {
+            "v": 0
+          },
+          "tol": 1e-9
+        },
+        {
+          "name": "zero amplitude starts at zero position",
+          "params": {
+            "amplitude": 0
+          },
+          "signals": {
+            "x": 0,
+            "v": 0
+          },
+          "tol": 1e-9
+        }
+      ],
+      "derivatives": [
+        {
+          "name": "velocity is derivative of displacement",
+          "of": "x",
+          "signal": "v",
+          "tol": 0.001
+        }
+      ],
+      "analytic": [
+        {
+          "name": "displacement cosine",
+          "signal": "x",
+          "src": "(p, derived, times) => times.map(t => p.amplitude * Math.cos(Math.sqrt(p.k/p.mass) * t))",
+          "tol": 0.000001
+        },
+        {
+          "name": "velocity negative sine",
+          "signal": "v",
+          "src": "(p, derived, times) => { const w = Math.sqrt(p.k/p.mass); return times.map(t => -p.amplitude * w * Math.sin(w * t)); }",
+          "tol": 0.000001
+        }
+      ],
+      "invariants": [
+        {
+          "name": "energy conservation",
+          "description": "0.5*k*x^2 + 0.5*m*v^2 equals 0.5*k*A^2 at every sample",
+          "src": "(p, derived, traj) => { let worst = 0; const E = 0.5 * p.k * p.amplitude * p.amplitude; const xs = traj.signals.x, vs = traj.signals.v; for (let i = 0; i < xs.length; i++) { const r = 0.5*p.k*xs[i]*xs[i] + 0.5*p.mass*vs[i]*vs[i] - E; worst = Math.max(worst, Math.abs(r)); } return worst; }",
+          "tol": 0.001
+        },
+        {
+          "name": "acceleration from spring force",
+          "description": "a = -k*x/m consistent with omega^2 = k/m",
+          "src": "(p, derived, traj) => { let worst = 0; const xs = traj.signals.x, vs = traj.signals.v; const w2 = p.k / p.mass; for (let i = 0; i < xs.length; i++) { const r = vs[i]*vs[i] + w2*xs[i]*xs[i] - w2*p.amplitude*p.amplitude; worst = Math.max(worst, Math.abs(r)); } return worst; }",
+          "tol": 0.001
+        }
+      ]
+    }
+  },
+  "primitiveDefs": [],
+  "provenance": {
+    "problem": "A 2 kg block on a frictionless horizontal surface is attached to a spring with constant 50 N/m. It is pulled 0.2 m from equilibrium and released from rest. Find the angular frequency, the period, the maximum speed, and the maximum acceleration.",
+    "storedAt": "2026-11-16T06:45:44.470Z",
+    "attemptsToValid": 2,
+    "promptHash": "fd528a2e"
+  }
+}

@@ -1,0 +1,234 @@
+{
+  "key": "double_slit_interference|fringe_order,screen_distance,slit_separation,wavelength|static",
+  "module": {
+    "kind": "double_slit_interference",
+    "params": [
+      {
+        "name": "wavelength",
+        "label": "Wavelength",
+        "min": 100,
+        "max": 1000,
+        "default": 600,
+        "step": 10,
+        "unit": "nm"
+      },
+      {
+        "name": "slit_separation",
+        "label": "Slit separation d",
+        "min": 0.02,
+        "max": 2,
+        "default": 0.2,
+        "step": 0.01,
+        "unit": "mm"
+      },
+      {
+        "name": "screen_distance",
+        "label": "Screen distance L",
+        "min": 0.2,
+        "max": 20,
+        "default": 2,
+        "step": 0.1,
+        "unit": "m"
+      },
+      {
+        "name": "fringe_order",
+        "label": "Fringe order m",
+        "min": 1,
+        "max": 10,
+        "default": 3,
+        "step": 1,
+        "unit": ""
+      }
+    ],
+    "solveSrc": "(p) => { const lambda = p.wavelength * 1e-9; const d = p.slit_separation * 1e-3; const L = p.screen_distance; const m = p.fringe_order; const spacing = lambda * L / d; const position = m * spacing; return { wavelength_value: lambda, slit_separation_value: d, screen_distance_value: L, fringe_order_value: m, fringe_spacing_mm: spacing * 1e3, fringe_position_mm: position * 1e3, fringe_spacing_value: spacing, fringe_position_value: position }; }",
+    "renderSrc": "(p, derived, view, state) => {\n  const f = (x) => Number(x).toFixed(2);\n  const out = [];\n  const slitX = 30;\n  const screenX = 70;\n  const midY = 50;\n  const screenTopY = 22;\n  const screenBotY = 78;\n  const halfSep = 3;\n  const slitTopY = midY + halfSep;\n  const slitBotY = midY - halfSep;\n  const barrierH = 20;\n  const topBarCenterY = slitTopY + barrierH / 2;\n  const botBarCenterY = slitBotY - barrierH / 2;\n  // Visual scale: map the target fringe offset to a fixed visual offset so\n  // the same ids are always present regardless of params.\n  const posMM = derived.fringe_position_mm;\n  const spacingMM = derived.fringe_spacing_mm;\n  const maxVis = 20;\n  const visScale = posMM > 0 ? maxVis / posMM : 0;\n  const targetY = midY + posMM * visScale;\n  const ySpacingVis = spacingMM * visScale;\n\n  const isFBD = (view === 'fbd' || view === 'components');\n\n  if (!isFBD) {\n    // Scene: barrier, screen, rays, fringe markers\n    out.push({ kind: 'rect', center: { x: slitX, y: topBarCenterY }, w: 1.5, h: barrierH, rotation: 0, id: 'barrier_top' });\n    out.push({ kind: 'rect', center: { x: slitX, y: botBarCenterY }, w: 1.5, h: barrierH, rotation: 0, id: 'barrier_bottom' });\n    out.push({ kind: 'polyline', points: [{ x: screenX, y: screenBotY }, { x: screenX, y: screenTopY }], id: 'screen_line' });\n    out.push({ kind: 'line', from: { x: slitX, y: midY }, to: { x: screenX, y: midY }, dashed: true });\n    out.push({ kind: 'line', from: { x: slitX, y: slitTopY }, to: { x: screenX, y: targetY } });\n    out.push({ kind: 'line', from: { x: slitX, y: slitBotY }, to: { x: screenX, y: targetY } });\n    // Fixed marker set: central, +1, -1, +2, -2, target\n    const markerOffsets = [ ['c', 0], ['p1', 1], ['m1', -1], ['p2', 2], ['m2', -2] ];\n    for (let i = 0; i < markerOffsets.length; i++) {\n      const ky = midY + markerOffsets[i][1] * ySpacingVis;\n      const yClamped = Math.min(Math.max(ky, screenBotY), screenTopY);\n      out.push({ kind: 'circle', center: { x: screenX, y: yClamped }, r: 0.8, id: 'fringe_' + markerOffsets[i][0] });\n    }\n    out.push({ kind: 'circle', center: { x: screenX, y: Math.min(Math.max(targetY, screenBotY), screenTopY) }, r: 1.4, id: 'target_fringe' });\n    // Labels\n    out.push({ kind: 'text', at: { x: screenX + 3, y: Math.min(Math.max(targetY, screenBotY), screenTopY) }, content: 'y = ' + f(posMM) + ' mm' });\n    out.push({ kind: 'text', at: { x: 40, y: 85 }, content: 'd = ' + f(derived.slit_separation_value * 1e3) + ' mm' });\n    out.push({ kind: 'text', at: { x: 48, y: 15 }, content: 'L = ' + f(derived.screen_distance_value) + ' m' });\n    out.push({ kind: 'text', at: { x: 5, y: 92 }, content: '\\u03bb = ' + f(derived.wavelength_value * 1e9) + ' nm' });\n    out.push({ kind: 'text', at: { x: screenX + 3, y: (midY + screenBotY) / 2 }, content: '\\u0394y = ' + f(spacingMM) + ' mm' });\n    return out;\n  }\n\n  // FBD/components: focal point at (50,50), axes dashed, a single body dot\n  const cx = 50;\n  const cy = 50;\n  out.push({ kind: 'circle', center: { x: cx, y: cy }, r: 2, id: 'body' });\n  out.push({ kind: 'line', from: { x: cx - 25, y: cy }, to: { x: cx + 25, y: cy }, dashed: true });\n  out.push({ kind: 'line', from: { x: cx, y: cy - 25 }, to: { x: cx, y: cy + 25 }, dashed: true });\n  out.push({ kind: 'text', at: { x: cx + 26, y: cy + 1 }, content: 'x' });\n  out.push({ kind: 'text', at: { x: cx + 1, y: cy + 26 }, content: 'y' });\n  // Show the two observable quantities as text (scalars, not vector arrows)\n  out.push({ kind: 'text', at: { x: 15, y: 85 }, content: '\\u0394y = ' + f(spacingMM) + ' mm' });\n  out.push({ kind: 'text', at: { x: 15, y: 15 }, content: 'y = ' + f(posMM) + ' mm' });\n  return out;\n}",
+    "formulasSrc": "(p, derived) => {\n  const f = (x) => Number(x).toFixed(2);\n  return [\n    { stepId: 'geometry', latex: '\\\\lambda = ' + f(derived.wavelength_value * 1e9) + '\\\\,\\\\text{nm},\\\\; d = ' + f(derived.slit_separation_value * 1e3) + '\\\\,\\\\text{mm},\\\\; L = ' + f(derived.screen_distance_value) + '\\\\,\\\\text{m}', forces: [] },\n    { stepId: 'path_difference', latex: '\\\\Delta = d\\\\sin\\\\theta_m = m\\\\lambda \\\\Rightarrow y_m = \\\\frac{m\\\\lambda L}{d}', forces: [] },\n    { stepId: 'fringe_spacing', latex: '\\\\Delta y = \\\\frac{\\\\lambda L}{d} = ' + f(derived.fringe_spacing_mm) + '\\\\,\\\\text{mm}', forces: [] },\n    { stepId: 'third_fringe', latex: 'y_' + derived.fringe_order_value + ' = m\\\\,\\\\Delta y = ' + f(derived.fringe_position_mm) + '\\\\,\\\\text{mm}', forces: [] }\n  ];\n}",
+    "steps": [
+      {
+        "id": "geometry",
+        "goal": "Set up the double-slit geometry: light of wavelength λ passes through two slits a distance d apart onto a screen a distance L away.",
+        "view": "scene",
+        "depends_on": [
+          "wavelength",
+          "slit_separation",
+          "screen_distance"
+        ]
+      },
+      {
+        "id": "path_difference",
+        "goal": "At a bright fringe the path difference from the two slits is an integer number of wavelengths, mλ, so Δy = λL/d for adjacent fringes.",
+        "view": "scene",
+        "depends_on": [
+          "geometry",
+          "fringe_order"
+        ]
+      },
+      {
+        "id": "fringe_spacing",
+        "goal": "Compute the fringe spacing Δy = λL/d.",
+        "view": "scene",
+        "depends_on": [
+          "path_difference"
+        ]
+      },
+      {
+        "id": "third_fringe",
+        "goal": "Compute the position of the third bright fringe y₃ = 3λL/d from the centre.",
+        "view": "scene",
+        "depends_on": [
+          "fringe_spacing",
+          "fringe_order"
+        ]
+      }
+    ],
+    "quantities": [
+      {
+        "id": "spacing_label",
+        "label": "Fringe spacing Δy",
+        "derivedKey": "fringe_spacing_mm",
+        "kind": "scalar",
+        "unit": "mm"
+      },
+      {
+        "id": "position_label",
+        "label": "Position of third bright fringe y₃",
+        "derivedKey": "fringe_position_mm",
+        "kind": "scalar",
+        "unit": "mm"
+      },
+      {
+        "id": "wavelength_label",
+        "label": "λ",
+        "derivedKey": "wavelength_value",
+        "kind": "scalar",
+        "unit": "m"
+      },
+      {
+        "id": "separation_label",
+        "label": "d",
+        "derivedKey": "slit_separation_value",
+        "kind": "scalar",
+        "unit": "m"
+      },
+      {
+        "id": "screen_distance_label",
+        "label": "L",
+        "derivedKey": "screen_distance_value",
+        "kind": "scalar",
+        "unit": "m"
+      }
+    ],
+    "primitives": [],
+    "freeBody": "point",
+    "checks": {
+      "testCases": [
+        {
+          "name": "default fringe spacing and third fringe",
+          "params": {
+            "wavelength": 600,
+            "slit_separation": 0.2,
+            "screen_distance": 2,
+            "fringe_order": 3
+          },
+          "expect": {
+            "fringe_spacing_mm": "p.wavelength * 1e-9 * p.screen_distance / (p.slit_separation * 1e-3) * 1e3",
+            "fringe_position_mm": "p.fringe_order * p.wavelength * 1e-9 * p.screen_distance / (p.slit_separation * 1e-3) * 1e3",
+            "fringe_spacing_value": "p.wavelength * 1e-9 * p.screen_distance / (p.slit_separation * 1e-3)",
+            "fringe_position_value": "p.fringe_order * p.wavelength * 1e-9 * p.screen_distance / (p.slit_separation * 1e-3)"
+          }
+        },
+        {
+          "name": "SI conversions",
+          "params": {
+            "wavelength": 600,
+            "slit_separation": 0.2,
+            "screen_distance": 2,
+            "fringe_order": 3
+          },
+          "expect": {
+            "wavelength_value": "p.wavelength * 1e-9",
+            "slit_separation_value": "p.slit_separation * 1e-3",
+            "screen_distance_value": "p.screen_distance",
+            "fringe_order_value": "p.fringe_order"
+          }
+        }
+      ],
+      "limitingCases": [
+        {
+          "name": "second order fringe is twice the first",
+          "params": {
+            "wavelength": 600,
+            "slit_separation": 0.2,
+            "screen_distance": 2,
+            "fringe_order": 2
+          },
+          "expect": {
+            "fringe_position_mm": "2 * p.wavelength * 1e-9 * p.screen_distance / (p.slit_separation * 1e-3) * 1e3"
+          }
+        },
+        {
+          "name": "maximum screen distance",
+          "params": {
+            "wavelength": 600,
+            "slit_separation": 0.2,
+            "screen_distance": 20,
+            "fringe_order": 3
+          },
+          "expect": {
+            "fringe_spacing_mm": "p.wavelength * 1e-9 * p.screen_distance / (p.slit_separation * 1e-3) * 1e3"
+          }
+        }
+      ],
+      "initialConditions": [],
+      "derivatives": [],
+      "proportionalities": [
+        {
+          "name": "spacing proportional to wavelength",
+          "param": "wavelength",
+          "key": "fringe_spacing_mm",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "spacing proportional to screen distance",
+          "param": "screen_distance",
+          "key": "fringe_spacing_mm",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "spacing inversely proportional to slit separation",
+          "param": "slit_separation",
+          "key": "fringe_spacing_mm",
+          "exponent": -1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "position proportional to fringe order",
+          "param": "fringe_order",
+          "key": "fringe_position_mm",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        }
+      ],
+      "directions": [],
+      "analytic": [],
+      "invariants": []
+    }
+  },
+  "primitiveDefs": [],
+  "provenance": {
+    "problem": "Light of wavelength 600 nm illuminates two slits 0.20 mm apart. The screen is 2.0 m away. Find the spacing between adjacent bright fringes and the position of the third bright fringe from the centre.",
+    "storedAt": "2026-12-09T07:12:40.931Z",
+    "attemptsToValid": 2,
+    "promptHash": "3dc57da8"
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "testCases": [
+    {
+      "name": "nominal_omega0",
+      "params": {
+        "m": 0.5,
+        "k": 200,
+        "A": 0.1,
+        "b": 0
+      },
+      "expect": {
+        "omega0": 20
+      },
+      "tol": 0.001
+    },
+    {
+      "name": "nominal_period",
+      "params": {
+        "m": 0.5,
+        "k": 200,
+        "A": 0.1,
+        "b": 0
+      },
+      "expect": {
+        "period": 0.3141592653589793
+      },
+      "tol": 0.001
+    },
+    {
+      "name": "nominal_maxSpeed",
+      "params": {
+        "m": 0.5,
+        "k": 200,
+        "A": 0.1,
+        "b": 0
+      },
+      "expect": {
+        "maxSpeed": 2
+      },
+      "tol": 0.001
+    },
+    {
+      "name": "nominal_omega0_again",
+      "params": {
+        "m": 0.5,
+        "k": 200,
+        "A": 0.1,
+        "b": 0
+      },
+      "expect": {
+        "omega0": 20
+      },
+      "tol": 0.001
+    },
+    {
+      "name": "nominal_regime_undamped",
+      "params": {
+        "m": 0.5,
+        "k": 200,
+        "A": 0.1,
+        "b": 0
+      },
+      "expect": {
+        "zeta": 0
+      },
+      "tol": 0.001
+    },
+    {
+      "name": "weight_check",
+      "params": {
+        "m": 0.5,
+        "k": 200,
+        "A": 0.1,
+        "b": 0
+      },
+      "expect": {
+        "weight": 4.905,
+        "energy": 1
+      },
+      "tol": 0.001
+    },
+    {
+      "name": "critical_damping_regime",
+      "params": {
+        "m": 0.5,
+        "k": 200,
+        "A": 0.1,
+        "b": 20
+      },
+      "expect": {
+        "zeta": 1
+      },
+      "tol": 0.001
+    },
+    {
+      "name": "overdamped_regime",
+      "params": {
+        "m": 0.5,
+        "k": 200,
+        "A": 0.1,
+        "b": 40
+      },
+      "expect": {
+        "zeta": 2
+      },
+      "tol": 0.001
+    }
+  ],
+  "limitingCases": [
+    {
+      "name": "zero_amplitude_no_motion",
+      "params": {
+        "m": 0.5,
+        "k": 200,
+        "A": 0,
+        "b": 0
+      },
+      "expect": {
+        "maxSpeed": 0,
+        "energy": 0,
+        "omega0": 20
+      },
+      "tol": 0.001
+    },
+    {
+      "name": "heavy_mass_frequency",
+      "params": {
+        "m": 2,
+        "k": 200,
+        "A": 0.1,
+        "b": 0
+      },
+      "expect": {
+        "omega0": 10,
+        "period": 0.6283185307179586,
+        "maxSpeed": 1
+      },
+      "tol": 0.001
+    },
+    {
+      "name": "stiff_spring_frequency",
+      "params": {
+        "m": 0.5,
+        "k": 500,
+        "A": 0.05,
+        "b": 0
+      },
+      "expect": {
+        "omega0": 31.622776601683793,
+        "maxSpeed": 1.5811388300841898
+      },
+      "tol": 0.001
+    },
+    {
+      "name": "small_damping_regime",
+      "params": {
+        "m": 0.5,
+        "k": 200,
+        "A": 0.1,
+        "b": 1
+      },
+      "expect": {
+        "zeta": 0.05
+      },
+      "tol": 0.001
+    }
+  ],
+  "invariants": [
+    {
+      "name": "initial_position",
+      "description": "x(0) equals A",
+      "src": "(p,derived,traj)=> traj.signals.x[0]-p.A",
+      "tol": 1e-09
+    },
+    {
+      "name": "initial_velocity",
+      "description": "v(0) equals 0",
+      "src": "(p,derived,traj)=> traj.signals.v[0]",
+      "tol": 1e-09
+    },
+    {
+      "name": "energy_conservation_undamped",
+      "description": "Mechanical energy stays at 0.5*k*A^2 when b=0",
+      "src": "(p,derived,traj)=> p.b>0?0: (0.5*p.m*traj.signals.v[traj.signals.v.length-1]**2 + 0.5*p.k*traj.signals.x[traj.signals.x.length-1]**2 - 0.5*p.k*p.A**2)/(0.5*p.k*p.A**2+1e-12)",
+      "tol": 1e-06
+    },
+    {
+      "name": "analytic_undamped",
+      "description": "x(t) matches A cos(omega0 t) at final sample when b=0",
+      "src": "(p,derived,traj)=> (p.b>0||traj.moves===false)?0:(traj.signals.x[traj.signals.x.length-1] - p.A*Math.cos(derived.omega0*(traj.signals.x.length-1)*traj.dt))/(p.A+1e-12)",
+      "tol": 1e-06
+    },
+    {
+      "name": "energy_non_increasing_damped",
+      "description": "Mechanical energy never increases when b>0",
+      "src": "(p,derived,traj)=> { if(p.b<=0||traj.moves===false) return 0; const x=traj.signals.x, v=traj.signals.v; let maxE=-Infinity; for(let i=0;i<x.length;i++){const E=0.5*p.m*v[i]*v[i]+0.5*p.k*x[i]*x[i]; if(E>maxE)maxE=E;} return (maxE-0.5*p.k*p.A*p.A)/(0.5*p.k*p.A*p.A+1e-12); }",
+      "tol": 1e-06
+    }
+  ]
+}

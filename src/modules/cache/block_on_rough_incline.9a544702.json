@@ -1,0 +1,228 @@
+{
+  "key": "block_on_rough_incline|g,mass,mu_k,theta|static",
+  "module": {
+    "kind": "block_on_rough_incline",
+    "params": [
+      {
+        "name": "mass",
+        "label": "Block mass m",
+        "min": 0.5,
+        "max": 60,
+        "default": 6,
+        "step": 0.1,
+        "unit": "kg"
+      },
+      {
+        "name": "theta",
+        "label": "Incline angle theta",
+        "min": 1,
+        "max": 89,
+        "default": 35,
+        "step": 1,
+        "unit": "deg"
+      },
+      {
+        "name": "mu_k",
+        "label": "Coefficient of kinetic friction mu_k",
+        "min": 0,
+        "max": 1,
+        "default": 0.25,
+        "step": 0.01,
+        "unit": ""
+      },
+      {
+        "name": "g",
+        "label": "Gravitational acceleration g",
+        "min": 1.6,
+        "max": 20,
+        "default": 9.8,
+        "step": 0.1,
+        "unit": "m/s^2"
+      }
+    ],
+    "solveSrc": "(p) => { const theta = p.theta * Math.PI / 180; const weight = p.mass * p.g; const normal_force = weight * Math.cos(theta); const friction_force = p.mu_k * normal_force; const accel = p.g * (Math.sin(theta) - p.mu_k * Math.cos(theta)); const weight_parallel = weight * Math.sin(theta); const weight_perp = weight * Math.cos(theta); return { weight, normal_force, friction_force, accel, weight_parallel, weight_perp, angle_deg: p.theta }; }",
+    "renderSrc": "(p, derived, view, state) => { const theta = derived.angle_deg * Math.PI / 180; const W = derived.weight, N = derived.normal_force, F = derived.friction_force; const maxMag = Math.max(W, N, F, 1e-9); const scale = 24 / maxMag; const blockSize = 7; const blockCenter = { x: 50, y: 55 }; const baseY = 25, baseRightX = 72; const baseLeftX = 24; const surfaceLen = baseRightX - baseLeftX; const triHeight = Math.min(45, surfaceLen * Math.tan(theta)); const trianglePoints = [ { x: baseLeftX, y: baseY }, { x: baseRightX, y: baseY }, { x: baseRightX, y: baseY + triHeight } ]; const commands = []; commands.push({ kind: 'polygon', points: trianglePoints, fill: '#ccc', id: 'incline' }); const surfacePoint = { x: baseRightX - blockSize/2, y: baseY + (blockSize/2) * Math.tan(theta) }; const bc = { x: 50, y: 55 }; commands.push({ kind: 'rect', center: bc, w: blockSize, h: blockSize, rotation: 0, id: 'block' }); commands.push({ kind: 'text', at: { x: 12, y: 78 }, content: 'm = ' + p.mass.toFixed(1) + ' kg' }); commands.push({ kind: 'angleArc', at: { x: baseRightX, y: baseY }, startDeg: 180, endDeg: 180 + derived.angle_deg, label: derived.angle_deg.toFixed(1) + '°' }); const weightEnd = { x: bc.x, y: bc.y - W * scale }; commands.push({ kind: 'arrow', from: { x: bc.x, y: bc.y }, to: { x: weightEnd.x, y: weightEnd.y }, color: 'red', label: 'W = ' + W.toFixed(1) + ' N', id: 'weight_arrow' }); const normalAngle = theta - Math.PI/2; const normalEnd = { x: bc.x + N * scale * Math.cos(normalAngle), y: bc.y + N * scale * Math.sin(normalAngle) }; commands.push({ kind: 'arrow', from: { x: bc.x, y: bc.y }, to: { x: normalEnd.x, y: normalEnd.y }, color: 'blue', label: 'N = ' + N.toFixed(1) + ' N', id: 'normal_arrow' }); const frictionAngle = theta + Math.PI/2; const frictionEnd = { x: bc.x + F * scale * Math.cos(frictionAngle), y: bc.y + F * scale * Math.sin(frictionAngle) }; commands.push({ kind: 'arrow', from: { x: bc.x, y: bc.y }, to: { x: frictionEnd.x, y: frictionEnd.y }, color: 'green', label: 'f_k = ' + F.toFixed(1) + ' N', id: 'friction_arrow' }); commands.push({ kind: 'text', at: { x: 8, y: 90 }, content: 'a = ' + derived.accel.toFixed(2) + ' m/s²' }); return commands; }",
+    "formulasSrc": "(p, derived) => { return [ { stepId: 'setup', latex: '\\\\theta = ' + derived.angle_deg.toFixed(1) + '^\\\\circ,\\\\; W = mg = ' + derived.weight.toFixed(2) + '\\\\,\\\\mathrm{N}', forces: ['weight_arrow'] }, { stepId: 'normal-force', latex: 'N = mg\\\\cos\\\\theta = ' + derived.normal_force.toFixed(2) + '\\\\,\\\\mathrm{N}', forces: ['normal_arrow'] }, { stepId: 'friction', latex: 'f_k = \\\\mu_k N = ' + derived.friction_force.toFixed(2) + '\\\\,\\\\mathrm{N}', forces: ['friction_arrow'] }, { stepId: 'acceleration', latex: 'a = g(\\\\sin\\\\theta - \\\\mu_k\\\\cos\\\\theta) = ' + derived.accel.toFixed(2) + '\\\\,\\\\mathrm{m/s^2}', forces: [] } ]; }",
+    "steps": [
+      {
+        "id": "setup",
+        "goal": "Lay out the incline at angle theta with the block on the surface and label m and theta",
+        "view": "scene",
+        "depends_on": [
+          "mass",
+          "theta"
+        ]
+      },
+      {
+        "id": "normal-force",
+        "goal": "Resolve perpendicular to the incline: N = m*g*cos(theta)",
+        "view": "fbd",
+        "depends_on": [
+          "setup",
+          "mass",
+          "theta",
+          "g"
+        ]
+      },
+      {
+        "id": "friction",
+        "goal": "Compute the kinetic friction force f_k = mu_k*N directed up the incline",
+        "view": "fbd",
+        "depends_on": [
+          "normal-force",
+          "mu_k"
+        ]
+      },
+      {
+        "id": "acceleration",
+        "goal": "Resolve along the incline: m*g*sin(theta) - f_k = m*a, so a = g*(sin(theta) - mu_k*cos(theta)) down the incline",
+        "view": "fbd",
+        "depends_on": [
+          "friction",
+          "mass",
+          "theta",
+          "mu_k",
+          "g"
+        ]
+      }
+    ],
+    "quantities": [
+      {
+        "id": "weight_arrow",
+        "label": "Weight mg",
+        "derivedKey": "weight",
+        "kind": "vector",
+        "unit": "N"
+      },
+      {
+        "id": "normal_arrow",
+        "label": "Normal force N",
+        "derivedKey": "normal_force",
+        "kind": "vector",
+        "unit": "N"
+      },
+      {
+        "id": "friction_arrow",
+        "label": "Friction f_k",
+        "derivedKey": "friction_force",
+        "kind": "vector",
+        "unit": "N"
+      },
+      {
+        "id": "accel_label",
+        "label": "Acceleration a",
+        "derivedKey": "accel",
+        "kind": "scalar",
+        "unit": "m/s^2"
+      },
+      {
+        "id": "angle_label",
+        "label": "Angle theta",
+        "derivedKey": "angle_deg",
+        "kind": "scalar",
+        "unit": "deg"
+      }
+    ],
+    "primitives": [],
+    "checks": {
+      "testCases": [
+        {
+          "name": "weight_default",
+          "params": {
+            "mass": 6,
+            "theta": 35,
+            "mu_k": 0.25,
+            "g": 9.8
+          },
+          "expect": {
+            "weight": 58.8
+          }
+        },
+        {
+          "name": "normal_force_default",
+          "params": {
+            "mass": 6,
+            "theta": 35,
+            "mu_k": 0.25,
+            "g": 9.8
+          },
+          "expect": {
+            "normal_force": 48.166
+          }
+        },
+        {
+          "name": "friction_default",
+          "params": {
+            "mass": 6,
+            "theta": 35,
+            "mu_k": 0.25,
+            "g": 9.8
+          },
+          "expect": {
+            "friction_force": 12.0415
+          }
+        },
+        {
+          "name": "accel_default",
+          "params": {
+            "mass": 6,
+            "theta": 35,
+            "mu_k": 0.25,
+            "g": 9.8
+          },
+          "expect": {
+            "accel": 3.617
+          }
+        },
+        {
+          "name": "weight_parallel_default",
+          "params": {
+            "mass": 6,
+            "theta": 35,
+            "mu_k": 0.25,
+            "g": 9.8
+          },
+          "expect": {
+            "weight_parallel": 33.727
+          }
+        },
+        {
+          "name": "weight_perp_default",
+          "params": {
+            "mass": 6,
+            "theta": 35,
+            "mu_k": 0.25,
+            "g": 9.8
+          },
+          "expect": {
+            "weight_perp": 48.166
+          }
+        },
+        {
+          "name": "angle_deg_default",
+          "params": {
+            "mass": 6,
+            "theta": 35,
+            "mu_k": 0.25,
+            "g": 9.8
+          },
+          "expect": {
+            "angle_deg": 35
+          }
+        }
+      ],
+      "limitingCases": [],
+      "initialConditions": [],
+      "derivatives": [],
+      "analytic": [],
+      "invariants": []
+    }
+  },
+  "primitiveDefs": [],
+  "provenance": {
+    "problem": "7. A block of mass 6.0 kg is released from rest on a rough incline. The coefficient of kinetic friction between the block and the incline is 0.25. (a) Find the normal force on the block. (b) Find the acceleration of the block down the incline.\n\nFigure: A block rests on a right-triangular incline. The block is labeled \"m = 6.0 kg\". The angle at the lower right corner of the incline, between the incline surface and the horizontal base, is labeled \"35°\".",
+    "storedAt": "2026-11-16T06:49:54.185Z",
+    "attemptsToValid": 3,
+    "promptHash": "fd528a2e"
+  }
+}

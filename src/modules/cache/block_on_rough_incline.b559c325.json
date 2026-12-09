@@ -1,0 +1,468 @@
+{
+  "key": "block_on_rough_incline|g,m,mu,theta|static",
+  "module": {
+    "kind": "block_on_rough_incline",
+    "params": [
+      {
+        "name": "m",
+        "label": "mass",
+        "min": 0.5,
+        "max": 50,
+        "default": 5,
+        "step": 0.1,
+        "unit": "kg"
+      },
+      {
+        "name": "theta",
+        "label": "incline angle",
+        "min": 0,
+        "max": 80,
+        "default": 30,
+        "step": 1,
+        "unit": "deg"
+      },
+      {
+        "name": "mu",
+        "label": "coefficient of kinetic friction",
+        "min": 0,
+        "max": 1.5,
+        "default": 0.3,
+        "step": 0.01,
+        "unit": ""
+      },
+      {
+        "name": "g",
+        "label": "gravitational field strength",
+        "min": 1,
+        "max": 20,
+        "default": 9.8,
+        "step": 0.1,
+        "unit": "m/s^2"
+      }
+    ],
+    "solveSrc": "(p) => { const r = p.theta * Math.PI / 180; const weight = p.m * p.g; const wp = weight * Math.sin(r); const wperp = weight * Math.cos(r); const normal = wperp; const friction = p.mu * normal; const netSigned = wp - friction; const netMag = Math.abs(netSigned); return { theta_value: p.theta, weight: weight, weight_parallel_down_slope: wp, weight_perpendicular_into_slope: wperp, normal_force: normal, friction_force: friction, net_force_along_incline_signed: netSigned, net_force_magnitude: netMag, friction_direction: 'up the incline', net_force_direction: netSigned > 0 ? 'down the incline' : (netSigned < 0 ? 'up the incline' : 'zero') }; }",
+    "renderSrc": "(p, derived, view, state) => { const f = (x) => Number(x).toFixed(2); const deg = derived.theta_value; const rad = deg * Math.PI / 180; const c = Math.cos(rad); const s = Math.sin(rad); const down = { x: -c, y: -s }; const up = { x: c, y: s }; const nout = { x: -s, y: c }; const nin = { x: s, y: -c }; const netDir = derived.net_force_along_incline_signed >= 0 ? down : up; const mx = Math.max(derived.weight, derived.weight_parallel_down_slope, derived.weight_perpendicular_into_slope, derived.normal_force, derived.friction_force, derived.net_force_magnitude); const k = mx > 0 ? 24 / mx : 0; const v = (tail, dir, mag) => ({ x: tail.x + dir.x * mag * k, y: tail.y + dir.y * mag * k }); const labelW = 'W = ' + f(derived.weight) + ' N'; const labelWp = 'W∥ = ' + f(derived.weight_parallel_down_slope) + ' N'; const labelWn = 'W⊥ = ' + f(derived.weight_perpendicular_into_slope) + ' N'; const labelN = 'N = ' + f(derived.normal_force) + ' N'; const labelF = 'f_k = ' + f(derived.friction_force) + ' N'; const labelNet = 'F_net,∥ = ' + f(derived.net_force_magnitude) + ' N'; const angleText = 'θ = ' + f(derived.theta_value) + '°'; const forceArrows = (tail) => [ { kind:'arrow', from:tail, to:v(tail,{x:0,y:-1},derived.weight), label:labelW, id:'weight_arrow' }, { kind:'arrow', from:tail, to:v(tail,down,derived.weight_parallel_down_slope), label:labelWp, id:'weight_parallel_arrow' }, { kind:'arrow', from:tail, to:v(tail,nin,derived.weight_perpendicular_into_slope), label:labelWn, id:'weight_perpendicular_arrow' }, { kind:'arrow', from:tail, to:v(tail,nout,derived.normal_force), label:labelN, id:'normal_arrow' }, { kind:'arrow', from:tail, to:v(tail,up,derived.friction_force), label:labelF, id:'friction_arrow' }, { kind:'arrow', from:tail, to:v(tail,netDir,derived.net_force_magnitude), label:labelNet, id:'net_force_arrow' } ]; if (view === 'fbd') { const o = {x:50,y:50}; return [ {kind:'line',from:{x:20,y:50},to:{x:80,y:50},dashed:true}, {kind:'line',from:{x:50,y:20},to:{x:50,y:80},dashed:true}, {kind:'text',at:{x:82,y:50},content:'x'}, {kind:'text',at:{x:51,y:82},content:'y'}, {kind:'circle',center:o,r:3,id:'body_point_fbd'}, {kind:'text',at:{x:56,y:42},content:angleText} ].concat(forceArrows(o)); } if (view === 'components') { const o = {x:50,y:50}; const axisLen = 30; const a1 = {x:o.x + down.x * axisLen, y:o.y + down.y * axisLen}; const a2 = {x:o.x - down.x * axisLen, y:o.y - down.y * axisLen}; const b1 = {x:o.x + nout.x * axisLen, y:o.y + nout.y * axisLen}; const b2 = {x:o.x - nout.x * axisLen, y:o.y - nout.y * axisLen}; return [ {kind:'line',from:a2,to:a1,dashed:true}, {kind:'line',from:b2,to:b1,dashed:true}, {kind:'text',at:{x:a1.x,y:a1.y},content:'+x down slope'}, {kind:'text',at:{x:b1.x,y:b1.y},content:'+y normal'}, {kind:'circle',center:o,r:3,id:'body_point_components'}, {kind:'text',at:{x:56,y:42},content:angleText} ].concat(forceArrows(o)); } const base = {x:31,y:25}; const len = 60; const top = {x:base.x + len * c, y:base.y + len * s}; const foot = {x:top.x,y:25}; const surfPoint = {x:base.x + 38 * c, y:base.y + 38 * s}; const center = {x:surfPoint.x + 3 * nout.x, y:surfPoint.y + 3 * nout.y}; const cmds = [ {kind:'polygon',points:[base,top,foot],fill:'#dddddd',id:'incline_ramp'}, {kind:'rect',center:center,w:12,h:6,rotation:deg,id:'block'}, {kind:'angleArc',at:base,startDeg:0,endDeg:deg,label:'θ'}, {kind:'text',at:{x:base.x+13,y:base.y+4},content:angleText} ]; for (let i=0;i<6;i++){ const q = 10 + i*7; const a = {x:base.x + q*c, y:base.y + q*s}; cmds.push({kind:'line',from:{x:a.x-1.6*nout.x,y:a.y-1.6*nout.y},to:{x:a.x+1.6*nout.x,y:a.y+1.6*nout.y}}); } cmds.push({kind:'line',from:{x:base.x-5,y:25},to:{x:95,y:25}}); return cmds.concat(forceArrows(center)); }",
+    "formulasSrc": "(p, derived) => { const f = (x) => Number(x).toFixed(2); return [ { stepId:'draw-physical-scene', latex:'\\\\theta = ' + f(derived.theta_value) + '^\\\\circ', forces:[] }, { stepId:'identify-weight', latex:'W = mg = ' + f(derived.weight) + '\\\\,\\\\text{N}', forces:['weight_arrow'] }, { stepId:'resolve-weight', latex:'W_{\\\\parallel}=W\\\\sin\\\\theta=' + f(derived.weight_parallel_down_slope) + '\\\\,\\\\text{N},\\\\quad W_{\\\\perp}=W\\\\cos\\\\theta=' + f(derived.weight_perpendicular_into_slope) + '\\\\,\\\\text{N}', forces:['weight_parallel_arrow','weight_perpendicular_arrow'] }, { stepId:'find-normal-force', latex:'N = W_{\\\\perp} = ' + f(derived.normal_force) + '\\\\,\\\\text{N}', forces:['normal_arrow'] }, { stepId:'find-friction-force', latex:'f_k = \\\\mu N = ' + f(derived.friction_force) + '\\\\,\\\\text{N}\\\\;\\\\text{(up the incline)}', forces:['friction_arrow'] }, { stepId:'find-net-force', latex:'F_{\\\\text{net},\\\\parallel}=W_{\\\\parallel}-f_k=' + f(derived.net_force_along_incline_signed) + '\\\\,\\\\text{N},\\\\quad |F_{\\\\text{net},\\\\parallel}|=' + f(derived.net_force_magnitude) + '\\\\,\\\\text{N}', forces:['net_force_arrow'] } ]; }",
+    "steps": [
+      {
+        "id": "draw-physical-scene",
+        "goal": "Show the block moving down the rough incline and mark the incline angle.",
+        "view": "scene",
+        "depends_on": [
+          "m",
+          "theta",
+          "mu",
+          "g"
+        ]
+      },
+      {
+        "id": "identify-weight",
+        "goal": "Draw the weight force acting vertically downward on the block and compute its magnitude.",
+        "view": "fbd",
+        "depends_on": [
+          "m",
+          "g",
+          "draw-physical-scene"
+        ]
+      },
+      {
+        "id": "resolve-weight",
+        "goal": "Resolve the weight into components parallel and perpendicular to the incline.",
+        "view": "components",
+        "depends_on": [
+          "theta",
+          "identify-weight"
+        ]
+      },
+      {
+        "id": "find-normal-force",
+        "goal": "Use the perpendicular force balance to find the normal force.",
+        "view": "fbd",
+        "depends_on": [
+          "resolve-weight"
+        ]
+      },
+      {
+        "id": "find-friction-force",
+        "goal": "Draw kinetic friction up the incline and compute its magnitude from the normal force.",
+        "view": "fbd",
+        "depends_on": [
+          "mu",
+          "find-normal-force"
+        ]
+      },
+      {
+        "id": "find-net-force",
+        "goal": "Sum the forces parallel to the incline to find the signed net force along the incline.",
+        "view": "components",
+        "depends_on": [
+          "resolve-weight",
+          "find-friction-force"
+        ]
+      }
+    ],
+    "quantities": [
+      {
+        "id": "theta_angle",
+        "label": "θ",
+        "derivedKey": "theta_value",
+        "kind": "scalar",
+        "unit": "deg"
+      },
+      {
+        "id": "weight_arrow",
+        "label": "W = mg",
+        "derivedKey": "weight",
+        "kind": "vector",
+        "unit": "N"
+      },
+      {
+        "id": "weight_parallel_arrow",
+        "label": "W∥",
+        "derivedKey": "weight_parallel_down_slope",
+        "kind": "vector",
+        "unit": "N"
+      },
+      {
+        "id": "weight_perpendicular_arrow",
+        "label": "W⊥",
+        "derivedKey": "weight_perpendicular_into_slope",
+        "kind": "vector",
+        "unit": "N"
+      },
+      {
+        "id": "normal_arrow",
+        "label": "N",
+        "derivedKey": "normal_force",
+        "kind": "vector",
+        "unit": "N"
+      },
+      {
+        "id": "friction_arrow",
+        "label": "f_k",
+        "derivedKey": "friction_force",
+        "kind": "vector",
+        "unit": "N"
+      },
+      {
+        "id": "net_force_arrow",
+        "label": "F_net,∥",
+        "derivedKey": "net_force_magnitude",
+        "kind": "vector",
+        "unit": "N"
+      }
+    ],
+    "primitives": [],
+    "freeBody": "point",
+    "checks": {
+      "testCases": [
+        {
+          "name": "stated_weight",
+          "params": {
+            "m": 5,
+            "theta": 30,
+            "mu": 0.3
+          },
+          "expect": {
+            "weight": "p.m * p.g"
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "stated_normal_force",
+          "params": {
+            "m": 5,
+            "theta": 30,
+            "mu": 0.3
+          },
+          "expect": {
+            "normal_force": "p.m * p.g * Math.cos(p.theta * Math.PI / 180)"
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "stated_kinetic_friction_force",
+          "params": {
+            "m": 5,
+            "theta": 30,
+            "mu": 0.3
+          },
+          "expect": {
+            "friction_force": "p.mu * p.m * p.g * Math.cos(p.theta * Math.PI / 180)"
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "stated_net_force_along_incline",
+          "params": {
+            "m": 5,
+            "theta": 30,
+            "mu": 0.3
+          },
+          "expect": {
+            "net_force_along_incline_signed": "p.m * p.g * Math.sin(p.theta * Math.PI / 180) - p.mu * p.m * p.g * Math.cos(p.theta * Math.PI / 180)",
+            "net_force_magnitude": "Math.abs(p.m * p.g * Math.sin(p.theta * Math.PI / 180) - p.mu * p.m * p.g * Math.cos(p.theta * Math.PI / 180))"
+          },
+          "tol": 0.000001
+        }
+      ],
+      "limitingCases": [
+        {
+          "name": "frictionless_incline",
+          "params": {
+            "mu": 0
+          },
+          "expect": {
+            "friction_force": 0,
+            "net_force_along_incline_signed": "p.m * p.g * Math.sin(p.theta * Math.PI / 180)",
+            "net_force_magnitude": "Math.abs(p.m * p.g * Math.sin(p.theta * Math.PI / 180))"
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "horizontal_surface_with_down_incline_axis",
+          "params": {
+            "theta": 0
+          },
+          "expect": {
+            "weight_parallel_down_slope": 0,
+            "normal_force": "p.m * p.g",
+            "friction_force": "p.mu * p.m * p.g",
+            "net_force_along_incline_signed": "-p.mu * p.m * p.g",
+            "net_force_magnitude": "Math.abs(-p.mu * p.m * p.g)"
+          },
+          "tol": 0.000001
+        },
+        {
+          "name": "friction_balances_down_slope_weight_component",
+          "params": {
+            "mu": "Math.tan(p.theta * Math.PI / 180)"
+          },
+          "expect": {
+            "net_force_along_incline_signed": 0,
+            "net_force_magnitude": 0
+          },
+          "tol": 0.000001
+        }
+      ],
+      "initialConditions": [],
+      "derivatives": [],
+      "proportionalities": [
+        {
+          "name": "weight_proportional_to_mass",
+          "param": "m",
+          "key": "weight",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "normal_force_proportional_to_mass",
+          "param": "m",
+          "key": "normal_force",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "friction_force_proportional_to_mass",
+          "param": "m",
+          "key": "friction_force",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "net_signed_force_proportional_to_mass",
+          "param": "m",
+          "key": "net_force_along_incline_signed",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "friction_force_proportional_to_mu",
+          "param": "mu",
+          "key": "friction_force",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "normal_force_independent_of_mu",
+          "param": "mu",
+          "key": "normal_force",
+          "exponent": 0,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "weight_independent_of_mu",
+          "param": "mu",
+          "key": "weight",
+          "exponent": 0,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "weight_proportional_to_g",
+          "param": "g",
+          "key": "weight",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "normal_force_proportional_to_g",
+          "param": "g",
+          "key": "normal_force",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "friction_force_proportional_to_g",
+          "param": "g",
+          "key": "friction_force",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "theta_value_copies_theta",
+          "param": "theta",
+          "key": "theta_value",
+          "exponent": 1,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        },
+        {
+          "name": "weight_independent_of_theta",
+          "param": "theta",
+          "key": "weight",
+          "exponent": 0,
+          "factor": 2,
+          "params": {},
+          "tol": 0.000001
+        }
+      ],
+      "directions": [
+        {
+          "name": "weight_is_vertical_down",
+          "a": "weight_arrow",
+          "b": "down",
+          "relation": "parallel",
+          "view": "fbd",
+          "params": {},
+          "tolDeg": 10
+        },
+        {
+          "name": "friction_opposes_down_slope_component",
+          "a": "friction_arrow",
+          "b": "weight_parallel_arrow",
+          "relation": "antiparallel",
+          "view": "fbd",
+          "params": {},
+          "tolDeg": 10
+        },
+        {
+          "name": "normal_opposes_perpendicular_weight_component",
+          "a": "normal_arrow",
+          "b": "weight_perpendicular_arrow",
+          "relation": "antiparallel",
+          "view": "fbd",
+          "params": {},
+          "tolDeg": 10
+        },
+        {
+          "name": "normal_perpendicular_to_friction",
+          "a": "normal_arrow",
+          "b": "friction_arrow",
+          "relation": "perpendicular",
+          "view": "fbd",
+          "params": {},
+          "tolDeg": 10
+        },
+        {
+          "name": "parallel_and_perpendicular_weight_components_are_perpendicular",
+          "a": "weight_parallel_arrow",
+          "b": "weight_perpendicular_arrow",
+          "relation": "perpendicular",
+          "view": "components",
+          "params": {},
+          "tolDeg": 10
+        },
+        {
+          "name": "default_net_force_points_down_slope",
+          "a": "net_force_arrow",
+          "b": "weight_parallel_arrow",
+          "relation": "parallel",
+          "view": "components",
+          "params": {
+            "m": 5,
+            "theta": 30,
+            "mu": 0.3
+          },
+          "tolDeg": 10
+        }
+      ],
+      "analytic": [],
+      "invariants": [
+        {
+          "name": "weight_equals_mg",
+          "description": "The weight magnitude is m g.",
+          "src": "(p, derived, traj) => derived.weight - p.m * p.g",
+          "tol": 1e-7
+        },
+        {
+          "name": "weight_components_resolve_weight",
+          "description": "The parallel and perpendicular components equal m g sin(theta) and m g cos(theta).",
+          "src": "(p, derived, traj) => Math.max(Math.abs(derived.weight_parallel_down_slope - p.m * p.g * Math.sin(p.theta * Math.PI / 180)), Math.abs(derived.weight_perpendicular_into_slope - p.m * p.g * Math.cos(p.theta * Math.PI / 180)))",
+          "tol": 1e-7
+        },
+        {
+          "name": "normal_balances_perpendicular_weight_component",
+          "description": "There is no acceleration perpendicular to the incline, so the normal force equals the into-slope weight component.",
+          "src": "(p, derived, traj) => derived.normal_force - derived.weight_perpendicular_into_slope",
+          "tol": 1e-7
+        },
+        {
+          "name": "kinetic_friction_equals_mu_normal",
+          "description": "The kinetic friction magnitude is mu times the normal force.",
+          "src": "(p, derived, traj) => derived.friction_force - p.mu * derived.normal_force",
+          "tol": 1e-7
+        },
+        {
+          "name": "signed_net_force_along_incline_balance",
+          "description": "Positive down the incline, the net force is the down-slope weight component minus kinetic friction.",
+          "src": "(p, derived, traj) => derived.net_force_along_incline_signed - (derived.weight_parallel_down_slope - derived.friction_force)",
+          "tol": 1e-7
+        },
+        {
+          "name": "net_force_magnitude_is_absolute_signed_net_force",
+          "description": "The net-force magnitude equals the absolute value of the signed along-incline net force.",
+          "src": "(p, derived, traj) => derived.net_force_magnitude - Math.abs(derived.net_force_along_incline_signed)",
+          "tol": 1e-7
+        }
+      ]
+    }
+  },
+  "primitiveDefs": [],
+  "provenance": {
+    "problem": "A 5 kg block is pushed so that it is initially moving down a rough incline that makes a 30° angle with the horizontal. The coefficient of friction is 0.3. Find the weight, the normal force, the friction force and the net force along the incline.",
+    "storedAt": "2026-11-19T02:17:37.559Z",
+    "attemptsToValid": 1,
+    "promptHash": "a275f6e0"
+  }
+}
